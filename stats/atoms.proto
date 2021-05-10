@@ -34,14 +34,14 @@ import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/biometrics/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/sensor/assist/enums.proto";
-import "frameworks/proto_logging/stats/enums/net/networkcapabilities.proto";
+import "frameworks/proto_logging/stats/enums/net/enums.proto";
 import "frameworks/proto_logging/stats/enums/os/enums.proto";
 import "frameworks/proto_logging/stats/enums/server/connectivity/data_stall_event.proto";
 import "frameworks/proto_logging/stats/enums/server/enums.proto";
 import "frameworks/proto_logging/stats/enums/server/job/enums.proto";
 import "frameworks/proto_logging/stats/enums/server/location/enums.proto";
+import "frameworks/proto_logging/stats/enums/service/enums.proto";
 import "frameworks/proto_logging/stats/enums/service/procstats_enum.proto";
-import "frameworks/proto_logging/stats/enums/service/usb.proto";
 import "frameworks/proto_logging/stats/enums/stats/connectivity/network_stack.proto";
 import "frameworks/proto_logging/stats/enums/stats/connectivity/tethering.proto";
 import "frameworks/proto_logging/stats/enums/stats/dnsresolver/dns_resolver.proto";
@@ -59,6 +59,7 @@ import "frameworks/proto_logging/stats/enums/stats/storage/storage_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/style/style_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/sysui/notification_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/tls/enums.proto";
+import "frameworks/proto_logging/stats/enums/system/security/keystore2/enums.proto";
 import "frameworks/proto_logging/stats/enums/telecomm/enums.proto";
 import "frameworks/proto_logging/stats/enums/telephony/enums.proto";
 import "frameworks/proto_logging/stats/enums/view/enums.proto";
@@ -443,7 +444,7 @@ message Atom {
         AudioPowerUsageDataReported audio_power_usage_data_reported = 275;
         TvTunerStateChanged tv_tuner_state_changed = 276 [(module) = "framework"];
         MediaOutputOpSwitchReported mediaoutput_op_switch_reported =
-            277 [(module) = "settings"];
+            277 [(module) = "sysui"];
         CellBroadcastMessageFiltered cb_message_filtered =
             278 [(module) = "cellbroadcast"];
         TvTunerDvrStatus tv_tuner_dvr_status = 279 [(module) = "framework"];
@@ -494,6 +495,8 @@ message Atom {
         TlsHandshakeReported tls_handshake_reported = 317 [(module) = "conscrypt"];
         PerfettoTrigger perfetto_trigger = 329 [(module) = "perfetto"];
         ArtDatumReported art_datum_reported = 332 [(module) = "art"];
+        SimSpecificSettingsRestored sim_specific_settings_restored = 334
+            [(module) = "telephony"];
         PinStorageEvent pin_storage_event = 336 [(module) = "telephony"];
         BluetoothHALCrashReasonReported bluetooth_hal_crash_reason_reported =
             338 [(module) = "bluetooth"];
@@ -502,7 +505,13 @@ message Atom {
         RebootEscrowLskfCaptureReported reboot_escrow_lskf_capture_reported =
             340 [(module) = "framework"];
         RebootEscrowRebootReported reboot_escrow_reboot_reported = 341 [(module) = "framework"];
-
+        MediametricsMediaParserReported mediametrics_mediaparser_reported = 316;
+        BinderLatencyReported binder_latency_reported = 342 [(module) = "framework"];
+        Keystore2KeyCreationEventReported keystore2_key_creation_event_reported = 360;
+        Keystore2KeyOperationEventReported keystore2_key_operation_event_reported = 361;
+        Keystore2CrashEventReported keystore2_crash_event_reported = 362;
+        RkpErrorReported rkp_error_reported = 363;
+        OdrefreshReported odrefresh_reported = 366 [(module) = "art"];
         // StatsdStats tracks platform atoms with ids upto 500.
         // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
     }
@@ -614,6 +623,8 @@ message Atom {
         CellularDataServiceSwitch cellular_data_service_switch = 10091 [(module) = "telephony"];
         ImsRegistrationTermination ims_registration_termination = 10093 [(module) = "telephony"];
         ImsRegistrationStats ims_registration_stats = 10094 [(module) = "telephony"];
+        Keystore2StorageStats keystore2_storage_stats = 10103;
+        RkpPoolStats rkp_pool_stats = 10104;
     }
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -3095,6 +3106,9 @@ message BackGesture {
     optional int32 end_y = 7;  // Y coordinate for ACTION_MOVE event.
     optional int32 left_boundary = 8;  // left edge width + left inset
     optional int32 right_boundary = 9;  // screen width - (right edge width + right inset)
+    // The score between 0 and 1 which is the prediction output for the Back Gesture model.
+    optional float ml_model_score = 10;
+    optional string package_name = 11;  // The name of the top 100 most used package by all users.
 
     enum WindowHorizontalLocation {
         DEFAULT_LOCATION = 0;
@@ -4505,15 +4519,12 @@ message PrivacyIndicatorsInteracted {
         UNKNOWN = 0;
         CHIP_VIEWED = 1;
         CHIP_CLICKED = 2;
-        DIALOG_PRIVACY_SETTINGS = 3;
+        reserved 3; // Used only in beta builds, never shipped
         DIALOG_DISMISS = 4;
         DIALOG_LINE_ITEM = 5;
     }
 
     optional Type type = 1 [(state_field_option).exclusive_state = true];
-
-    // Used if the type is LINE_ITEM
-    optional string package_name = 2;
 }
 
 /**
@@ -5014,6 +5025,28 @@ message SnapshotMergeReported {
         CANCELLED = 7;
     };
 
+    // Status codes correspond to specific failure conditions in
+    // system/core/fs_mgr/libsnapshot/android/snapshot/snapshot.cpp
+    //
+    // Keep in sync with
+    // system/core/fs_mgr/libsnapshot/android/snapshot/snapshot.proto
+    enum MergeFailureCode {
+        OK = 0;
+        READ_STATUS = 1;
+        GET_TABLE_INFO = 2;
+        UNKNOWN_TABLE = 3;
+        GET_TABLE_PARAMS = 4;
+        ACTIVATE_NEW_TABLE = 5;
+        ACQUIRE_LOCK = 6;
+        LIST_SNAPSHOTS = 7;
+        WRITE_STATUS = 8;
+        UNKNOWN_TARGET_TYPE = 9;
+        QUERY_SNAPSHOT_STATUS = 10;
+        EXPECTED_MERGE_TARGET = 11;
+        UNMERGED_SECTORS_AFTER_COMPLETION = 12;
+        UNEXPECTED_MERGE_STATE = 13;
+    };
+
     // Status of the update after the merge attempts.
     optional UpdateState final_state = 1;
 
@@ -5040,6 +5073,20 @@ message SnapshotMergeReported {
 
     // Whether this update attempt uses Virtual A/B compression.
     optional bool vab_compression_used = 7;
+
+    // Total size used by COWs, including /data and the super partition.
+    optional int64 total_cow_size_bytes = 8;
+
+    // Sum of the estimated COW fields in the OTA manifest.
+    optional int64 estimated_cow_size_bytes = 9;
+
+    // Time from boot to sys.boot_completed, in milliseconds.
+    optional int32 boot_complete_time_millis = 10;
+
+    // Time from sys.boot_completed to merge start, in milliseconds.
+    optional int32 boot_complete_to_merge_start_time_millis = 11;
+
+    optional MergeFailureCode merge_failure_code = 12;
 }
 
 /**
@@ -7271,7 +7318,7 @@ message DataStallEvent {
     // See definition in data_stall_event.proto.
     optional com.android.server.connectivity.ProbeResult validation_result = 2;
     // See definition in data_stall_event.proto.
-    optional android.net.NetworkCapabilitiesProto.Transport network_type = 3;
+    optional android.net.Transport network_type = 3;
     // See definition in data_stall_event.proto.
     optional com.android.server.connectivity.WifiData wifi_info = 4 [(log_mode) = MODE_BYTES];
     // See definition in data_stall_event.proto.
@@ -7754,7 +7801,7 @@ message SpeechDspStatReported {
  */
 message UsbContaminantReported {
     optional string id = 1;
-    optional android.service.usb.ContaminantPresenceStatus status = 2;
+    optional android.service.ContaminantPresenceStatus status = 2;
 }
 
 /**
@@ -7990,6 +8037,72 @@ message MediametricsExtractorReported {
     optional int64 media_apex_version = 4;
 
     optional android.stats.mediametrics.ExtractorData extractor_data = 5 [(android.os.statsd.log_mode) = MODE_BYTES];
+}
+
+/**
+ * Track MediaParser (parsing video/audio streams from containers) usage
+ * Logged from:
+ *
+ *   frameworks/av/services/mediametrics/statsd_mediaparser.cpp
+ *   frameworks/base/apex/media/framework/jni/android_media_MediaParserJNI.cpp
+ */
+message MediametricsMediaParserReported {
+    optional int64 timestamp_nanos = 1;
+    optional string package_name = 2;
+    optional int64 package_version_code = 3;
+
+    // MediaParser specific data.
+    /**
+     * The name of the parser selected for parsing the media, or an empty string
+     * if no parser was selected.
+     */
+    optional string parser_name = 4;
+    /**
+     * Whether the parser was created by name. 1 represents true, and 0
+     * represents false.
+     */
+    optional int32 created_by_name = 5;
+    /**
+     * The parser names in the sniffing pool separated by "|".
+     */
+    optional string parser_pool = 6;
+    /**
+     * The fully qualified name of the last encountered exception, or an empty
+     * string if no exception was encountered.
+     */
+    optional string last_exception = 7;
+    /**
+     * The size of the parsed media in bytes, or -1 if unknown. Note this value
+     * contains intentional random error to prevent media content
+     * identification.
+     */
+    optional int64 resource_byte_count = 8;
+    /**
+     * The duration of the media in milliseconds, or -1 if unknown. Note this
+     * value contains intentional random error to prevent media content
+     * identification.
+     */
+    optional int64 duration_millis = 9;
+    /**
+     * The MIME types of the tracks separated by "|".
+     */
+    optional string track_mime_types = 10;
+    /**
+     * The tracks' RFC 6381 codec strings separated by "|".
+     */
+    optional string track_codecs = 11;
+    /**
+     * Concatenation of the parameters altered by the client, separated by "|".
+     */
+    optional string altered_parameters = 12;
+    /**
+     * The video width in pixels, or -1 if unknown or not applicable.
+     */
+    optional int32 video_width = 13;
+    /**
+     * The video height in pixels, or -1 if unknown or not applicable.
+     */
+    optional int32 video_height = 14;
 }
 
 /**
@@ -9471,6 +9584,13 @@ message UpdateEngineSuccessfulUpdateReported {
 
     // The number of reboot of the device during a successful update.
     optional int32 reboot_count = 7;
+
+    // Whether on device verity computation is enabled
+    optional bool fec_enabled = 8;
+
+    // Whether on device hash tree computation is enabled
+    optional bool hash_tree_enabled = 9;
+
 }
 
 /**
@@ -9522,7 +9642,7 @@ message RebootEscrowRebootReported {
   optional int32 error_code = 1;
 
   // The uid of clients who requested the reboot
-  optional int32 request_uid = 2;
+  optional int32 request_uid = 2 [(is_uid) = true];
 
   // All clients that have prepared for RoR before this reboot
   optional int32 prepared_clients_count = 3;
@@ -9579,6 +9699,9 @@ message RebootEscrowRecoveryReported {
     optional int32 duration_escrow_key_storage_to_unlock_seconds = 5;
 
     optional VbmetaDigestStatus vbmeta_digest_status = 6;
+
+    // The duration between boot complete -> CE unlock
+    optional int32 duration_boot_complete_to_unlock_seconds = 7;
 }
 
 /**
@@ -10147,6 +10270,7 @@ message CellBroadcastMessageFiltered {
         DUPLICATE_MESSAGE = 1;
         GEOFENCED_MESSAGE = 2;
         AREA_INFO_MESSAGE = 3;
+        DISABLED_BY_OEM = 4;
     }
 
     // GSM, CDMA, CDMA-SCP
@@ -11489,7 +11613,7 @@ message BytesTransferByTagAndMetered {
  * Logs when the Media Output Switcher finishes a media switch operation.
  *
  * Logged from:
- *  packages/apps/Settings/src/com/android/settings/media/MediaOutputSliceWorker.java
+ *  packages/SystemUI/src/com/android/systemui/media/dialog/MediaOutputMetricLogger.java
  */
 message MediaOutputOpSwitchReported {
     // Source medium type before switching.
@@ -11903,6 +12027,275 @@ message KeystoreKeyEventReported {
     optional int32 error_code = 14;
 }
 
+/**
+ * Logs: creation of different types of cryptographic keys in keystore2.
+ * Logged from: system/security/keystore2/metrics.rs
+ */
+message Keystore2KeyCreationEventReported {
+
+    enum Algorithm {
+        // ALGORITHM is prepended because UNSPECIFIED exists in other enums as well.
+        ALGORITHM_UNSPECIFIED = 0;
+        // Asymmetric algorithms.
+        RSA = 1;
+        // 2 removed, do not reuse.
+        EC = 3;
+        // Block cipher algorithms
+        AES = 32;
+        TRIPLE_DES = 33;
+        // MAC algorithms
+        HMAC = 128;
+    };
+    // Algorithm associated with the key
+    optional Algorithm algorithm = 1;
+
+    // Size of the key, based on the algorithm used.
+    optional int32 key_size = 2;
+
+    enum KeyOrigin {
+        // Unspecified takes 0. Other values are incremented by 1 compared to keymint spec.
+        ORIGIN_UNSPECIFIED = 0;
+        // Generated in keymaster.  Should not exist outside the TEE.
+        GENERATED = 1;
+        // Derived inside keymaster.  Likely exists off-device.
+        DERIVED = 2;
+        // Imported into keymaster.  Existed as cleartext in Android.
+        IMPORTED = 3;
+        // Previously used for another purpose that is now obsolete.
+        RESERVED = 4;
+        // Securely imported into Keymaster.
+        SECURELY_IMPORTED = 5;
+    };
+    // Logs whether the key was generated, imported, securely imported, or derived.
+    optional KeyOrigin key_origin = 3;
+
+    enum HardwareAuthenticatorType {
+        // Unspecified takes 0. Other values are incremented by 1 compared to keymint spec.
+        AUTH_TYPE_UNSPECIFIED = 0;
+        NONE = 1;
+        PASSWORD = 2;
+        FINGERPRINT = 3;
+        ANY = 5;
+    };
+    /**
+     * What auth types does this key require? If none,
+     * then no auth required.
+     */
+    optional HardwareAuthenticatorType user_auth_type = 4;
+
+    /**
+     * If user authentication is required, is the requirement time based? If it
+     * is time based then this field indicates the time out in seconds.
+     */
+    optional int32 user_auth_key_timeout_seconds = 5;
+
+    /**
+     * Padding mode, digest, block_mode and purpose should ideally be repeated
+     * fields. However, since statsd does not support repeated fields in
+     * pushed atoms, they are represented using bitmaps.
+     */
+
+    /**
+     * Track which padding mode is being used.
+     * Bitmap composition is given by PaddingModeBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 padding_mode_bitmap = 6;
+
+    /**
+     * Track which digest is being used.
+     * Bitmap composition is given by DigestBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 digest_bitmap = 7;
+
+    /**
+     * Track which block mode is being used.
+     * Bitmap composition is given by BlockModeBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 block_mode_bitmap = 8;
+
+    /**
+     * Track which purpose is being used.
+     * Bitmap composition is given by KeyPurposeBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 purpose_bitmap = 9;
+
+    enum EcCurve {
+        // Unspecified takes 0. Other values are incremented by 1 compared to keymint spec.
+        EC_CURVE_UNSPECIFIED = 0;
+        P_224 = 1;
+        P_256 = 2;
+        P_384 = 3;
+        P_521 = 4;
+    };
+    // Which ec curve was selected if elliptic curve cryptography is in use
+    optional EcCurve ec_curve = 10;
+
+    /**
+     * Response code (system/hardware/interfaces/keystore2/aidl/../ResponseCode.aidl)
+     * or
+     * error code (hardware/interfaces/security/keymint/aidl/../ErrorCode.aidl)
+     */
+    optional int32 error_code = 11;
+
+    // Indicates whether key attestation requested in creation
+    optional bool attestation_requested = 12;
+
+    // Security level of the Keymint instance which creates the key.
+    optional android.system.security.keystore2.SecurityLevelEnum security_level = 13;
+}
+
+/**
+ * Logs operations using cryptographic keys in keystore2.
+ * Logged from: system/security/keystore2/metrics.rs
+ */
+message Keystore2KeyOperationEventReported {
+
+    enum KeyPurpose {
+        // Unspecified takes 0. Other values are incremented by 1 compared to keymint spec.
+        KEY_PURPOSE_UNSPECIFIED = 0;
+
+        // Usable with RSA, EC and AES keys.
+        ENCRYPT = 1;
+
+        // Usable with RSA, EC and AES keys.
+        DECRYPT = 2;
+
+        // Usable with RSA, EC and HMAC keys.
+        SIGN = 3;
+
+        // Usable with RSA, EC and HMAC keys.
+        VERIFY = 4;
+
+        // 5 is reserved
+        // Usable with wrapping keys.
+        WRAP_KEY = 6;
+
+        // Key Agreement, usable with EC keys.
+        AGREE_KEY = 7;
+
+        // Usable as an attestation signing key.
+        ATTEST_KEY = 8;
+    }
+    // Purpose of the key operation
+    optional KeyPurpose purpose = 1;
+
+    /**
+     * Padding mode, digest, block_mode and purpose should ideally be repeated
+     * fields. However, since statsd does not support repeated fields in
+     * pushed atoms, they are represented using bitmaps.
+     */
+
+    /**
+     * Track which padding mode is being used.
+     * Bitmap composition is given by PaddingModeBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 padding_mode_bitmap = 2;
+
+    /**
+     * Track which digest is being used.
+     * Bitmap composition is given by DigestBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 digest_bitmap = 3;
+
+    /**
+     * Track which block mode is being used.
+     * Bitmap composition is given by BlockModeBitPosition enum
+     * defined in system/security/keystore2/metrics.rs.
+     */
+    optional int32 block_mode_bitmap = 4;
+
+    enum Outcome {
+        OUTCOME_UNSPECIFIED = 0;
+        DROPPED = 1;
+        SUCCESS = 2;
+        ABORT = 3;
+        PRUNED = 4;
+        ERROR = 5;
+    }
+    // Outcome of the operation
+    optional Outcome outcome = 5;
+
+    // Response code or error code in case of error outcome
+    optional int32 error_code = 6;
+
+    // Indicates whether the key was upgraded during the operation
+    optional bool key_upgraded = 7;
+
+    // Security level of the Keymint instance which performs the operation.
+    optional android.system.security.keystore2.SecurityLevelEnum security_level = 8;
+}
+
+/**
+ * Logs: Keystore 2 crash events.
+ * Logged from: system/security/keystore2
+ */
+message Keystore2CrashEventReported {}
+
+/**
+ * Logs: Keystore 2 storage statistics.
+ * Logged from: system/security/keystore2
+ */
+message Keystore2StorageStats {
+    enum Storage {
+       STORAGE_UNSPECIFIED = 0;
+       KEY_ENTRY = 1;
+       KEY_ENTRY_ID_INDEX = 2;
+       KEY_ENTRY_DOMAIN_NAMESPACE_INDEX = 3;
+       BLOB_ENTRY = 4;
+       BLOB_ENTRY_KEY_ENTRY_ID_INDEX = 5;
+       KEY_PARAMETER = 6;
+       KEY_PARAMETER_KEY_ENTRY_ID_INDEX = 7;
+       KEY_METADATA = 8;
+       KEY_METADATA_KEY_ENTRY_ID_INDEX = 9;
+       GRANT = 10;
+       AUTH_TOKEN = 11;
+       BLOB_METADATA = 12;
+       BLOB_METADATA_BLOB_ENTRY_ID_INDEX =13;
+       METADATA = 14;
+       DATABASE = 15;
+       LEGACY_STORAGE = 16;
+    }
+    // Type of the storage (database table or legacy storage) of which the size is reported.
+    optional Storage storage_type = 1;
+    // Storage size in bytes
+    optional int64 size = 2;
+    // Unused space, in bytes. The total storage size may be larger, indicating
+    // inefficiencies in the packing of data in the database.
+    optional int64 unused_size = 3;
+}
+
+/**
+ * Logs Remote Key Provisioning (RKP) related error events.
+ * Logged from: system/security/keystore2
+ */
+message RkpErrorReported {
+
+    enum RkpErrorEvent {
+        RKP_ERROR_UNSPECIFIED = 0;
+        // The key pool is out of keys.
+        OUT_OF_KEYS = 1;
+        // Falling back to factory provisioned keys during hybrid mode.
+        FALL_BACK_DURING_HYBRID = 2;
+    }
+    // Type of the error event
+    optional RkpErrorEvent rkp_error_event = 1;
+}
+
+/**
+ * Logs: Count of keys in the key pool related to
+ * Remote Key Provisioning (RKP).
+ * Logged from: system/security/keystore2
+ */
+message RkpPoolStats {
+    optional int32 count_of_keys = 1;
+}
+
 // Blob Committer stats
 // Keep in sync between:
 //     frameworks/proto_logging/stats/enums/server/blobstoremanagerservice.proto
@@ -12020,6 +12413,13 @@ enum ArtCompilationReason {
     ART_COMPILATION_REASON_INACTIVE = 8;
     ART_COMPILATION_REASON_SHARED = 9;
     ART_COMPILATION_REASON_INSTALL_WITH_DEX_METADATA = 10;
+    ART_COMPILATION_REASON_POST_BOOT = 11;
+    ART_COMPILATION_REASON_INSTALL_FAST = 12;
+    ART_COMPILATION_REASON_INSTALL_BULK = 13;
+    ART_COMPILATION_REASON_INSTALL_BULK_SECONDARY = 14;
+    ART_COMPILATION_REASON_INSTALL_BULK_DOWNGRADED = 15;
+    ART_COMPILATION_REASON_INSTALL_BULK_SECONDARY_DOWNGRADED = 16;
+    ART_COMPILATION_REASON_BOOT_AFTER_OTA = 17;
 }
 
 // Indicates which kind of measurement ART is reporting.
@@ -12034,6 +12434,21 @@ enum ArtDatumId {
     ART_DATUM_AOT_COMPILE_TIME = 7;
     ART_DATUM_CLASS_VERIFICATION_TIME = 8;
     ART_DATUM_CLASS_LOADING_TIME = 9;
+
+    // Metrics IDs for dex2oat.
+    ART_DATUM_DEX2OAT_RESULT_CODE = 10;
+    ART_DATUM_DEX2OAT_DEX_CODE_BYTES = 11;
+    ART_DATUM_DEX2OAT_TOTAL_TIME = 12;
+    ART_DATUM_DEX2OAT_VERIFY_DEX_FILE_TIME = 13;
+    ART_DATUM_DEX2OAT_FAST_VERIFY_TIME = 14;
+    ART_DATUM_DEX2OAT_RESOLVE_METHODS_AND_FIELDS_TIME = 15;
+
+    ART_DATUM_CLASS_VERIFICATION_COUNT = 16;
+    ART_DATUM_GC_TOTAL_BYTES_ALLOCATED = 17;
+    ART_DATUM_GC_TOTAL_METADATA_SIZE = 18;
+    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT = 19;
+    ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT = 20;
+    ART_DATUM_JIT_METHOD_COMPILE_COUNT = 21;
 }
 
 // Indicates what class of thread the reported values apply to.
@@ -12041,6 +12456,34 @@ enum ArtThreadType {
     ART_THREAD_UNKNOWN = 0;
     ART_THREAD_MAIN = 1;
     ART_THREAD_BACKGROUND = 2;
+}
+
+// Indicates the type of dex metadata.
+enum ArtDexMetadataType {
+  ART_DEX_METADATA_TYPE_UNKNOWN = 0;
+  ART_DEX_METADATA_TYPE_PROFILE = 1;
+  ART_DEX_METADATA_TYPE_VDEX = 2;
+  ART_DEX_METADATA_TYPE_PROFILE_AND_VDEX = 3;
+  ART_DEX_METADATA_TYPE_NONE = 4;
+  ART_DEX_METADATA_TYPE_ERROR = 5;
+}
+
+// Indicates the type of the apk.
+enum ArtApkType {
+    ART_APK_TYPE_UNKNOWN = 0;
+    ART_APK_TYPE_BASE = 1;
+    ART_APK_TYPE_SPLIT = 2;
+}
+
+// Indicates the ISA.
+enum ArtIsa {
+    ART_ISA_UNKNOWN = 0;
+    ART_ISA_ARM = 1;
+    ART_ISA_ARM64 = 2;
+    ART_ISA_X86 = 3;
+    ART_ISA_X86_64 = 4;
+    ART_ISA_MIPS = 5;
+    ART_ISA_MIPS64 = 6;
 }
 
 message ArtDatumReported {
@@ -12067,4 +12510,202 @@ message ArtDatumReported {
 
     // The value of the counter.
     optional int64 value = 8;
+
+    // The type of dex metadata
+    optional ArtDexMetadataType dex_metadata_type = 9;
+
+    // The type of the APK file.
+    optional ArtApkType apk_type = 10;
+
+    // The ISA of the device.
+    optional ArtIsa isa = 11;
 }
+
+/**
+ * Logged when a SIM-specific settings restore was attempted.
+ *
+ * Logged from:
+ *    packages/providers/TelephonyProvider/src/com/android/providers/telephony/TelephonyProvider.java
+ */
+message SimSpecificSettingsRestored {
+    optional android.telephony.SimSpecfifcSettingsRestoreResult result = 1;
+
+    // Indicates which restore flow was followed.
+    optional android.telephony.SimSpecificSettingsRestoreCase restored_from_suw = 2;
+
+    // Indicates which criteria was used to match the inserted SIM to backed up
+    // SIM. Only relevant when result is SUCCESS
+    optional android.telephony.SimSpecificSettingsRestoreMatchingCriteria matching_criteria = 3;
+}
+
+/**
+ * The latency of Binder calls broken down by calling API and method name.
+ * This is different from BinderCalls as it collects a histogram of the
+ * latencies (to get more detailed data) not just the count, sum, and maximum.
+ *
+ * Logged from:
+ * frameworks/base/core/java/com/android/internal/os/BinderLatencyObserver.java
+ */
+message BinderLatencyReported {
+    enum ProcessSource {
+        UNKNOWN_PROCESS_SOURCE = 0;
+        SYSTEM_SERVER = 1;
+        TELEPHONY = 2;
+    }
+
+    message Dims {
+        enum ServiceClassName {
+            UNKNOWN_CLASS = 0;
+        }
+        enum ServiceMethodName {
+            UNKNOWN_METHOD = 0;
+        }
+
+        // Required.
+        optional ProcessSource process_source = 1;
+
+        // The class name of the API making the call to Binder. Enum value
+        // is preferred as uses much less data to store.
+        // This field does not contain PII.
+        oneof service_class {
+            ServiceClassName service_class_name_as_enum = 2;
+            string service_class_name = 3;
+        }
+
+        // Method name of the API call. It can also be a transaction code if we
+        // cannot resolve it to a name. See Binder#getTransactionName. Enum value
+        // is preferred as uses much less data to store.
+        // This field does not contain PII.
+        oneof service_method {
+            ServiceMethodName service_method_name_as_enum = 4;
+            string service_method_name = 5;
+        }
+    }
+
+    message ApiStats {
+        // required.
+        optional Dims dims = 1;
+
+        // Indicates the first bucket that had any data. Allows omitting any empty
+        // buckets at the start of the bucket list and thus save on data size.
+        optional int32 first_bucket_index = 2;
+        // Stores the count of samples for each bucket. The number of buckets and
+        // their sizes are controlled server side with a flag.
+        repeated int32 buckets = 3;
+    }
+
+    message RepeatedApiStats {
+        repeated ApiStats api_stats = 1;
+    }
+
+    // The binder latency data broken down by the dimensions specified above.
+    // The message wrapper is used for the repeated field as top level repeated
+    // fields are not allowed.
+    // MODE_BYTES is used as nested messages are not allowed otherwise.
+    // Required.
+    optional RepeatedApiStats repeated_api_stats = 1 [(android.os.statsd.log_mode) = MODE_BYTES];
+
+    // The fraction of samples that are recorded in the histogram.
+    // Required.
+    optional float sampling_rate = 2;
+
+    // Indicates how many shards the APIs are divided in - e.g. for 3 every
+    // 3rd API will be included in the data for this shard.
+    // Required.
+    optional int32 sharding_modulo = 3;
+}
+
+/*
+ * Logs information about on-device refresh of ART AOT artifacts for boot classpath extensions
+ * and system_server.
+ *
+ * Logged from:
+ *   art/odrefresh/odrefresh.cc
+ */
+message OdrefreshReported {
+    optional int64 art_apex_version = 1;
+
+    enum Trigger {
+        // A placeholder for unknown values.
+        TRIGGER_UNKNOWN = 0;
+
+        // ART apex version has changed since time artifacts were generated.
+        TRIGGER_APEX_VERSION_MISMATCH = 1;
+
+        // Dex files on the boot classpath or system_server classpath have changed.
+        TRIGGER_DEX_FILES_CHANGED = 2;
+
+        // Missing artifacts.
+        TRIGGER_MISSING_ARTIFACTS = 3;
+    }
+
+    optional Trigger trigger = 2;
+
+    enum Stage {
+        // A placeholder for unknown values.
+        STAGE_UNKNOWN = 0;
+
+        // Checking stage.
+        STAGE_CHECK = 10;
+
+        // Preparation for compilation.
+        STAGE_PREPARATION = 20;
+
+        // Compilation of primary boot classpath extensions.
+        STAGE_PRIMARY_BOOT_CLASSPATH = 30;
+
+        // Compilation of secondary boot classpath extensions.
+        STAGE_SECONDARY_BOOT_CLASSPATH = 40;
+
+        // Compilation of system_server classpath.
+        STAGE_SYSTEM_SERVER_CLASSPATH = 50;
+
+        // All stages completed.
+        STAGE_COMPLETE = 60;
+    }
+
+    optional Stage stage_reached = 3;
+
+    enum Status {
+        // A placeholder for unknown values.
+        STATUS_UNKNOWN = 0;
+
+        // OK, no problems encountered.
+        STATUS_OK = 1;
+
+        // Insufficient space.
+        STATUS_NO_SPACE = 2;
+
+        // Storage operation failed.
+        STATUS_IO_ERROR = 3;
+
+        // Dex2oat reported an error.
+        STATUS_DEX2OAT_ERROR = 4;
+
+        // Time limit exceeded.
+        STATUS_TIME_LIMIT_EXCEEDED = 5;
+
+        // Failure creating staging area.
+        STATUS_STAGING_FAILED = 6;
+
+        // Installation of artifacts failed.
+        STATUS_INSTALL_FAILED = 7;
+    }
+
+    optional Status status = 4;
+
+    // Compilation time iof primary boot classpath extensions.
+    optional int32 primary_bcp_compilation_seconds = 5;
+
+    // Compilation time of secondary boot classpath extensions.
+    optional int32 secondary_bcp_compilation_seconds = 6;
+
+    // Compilation time of system_server classpath.
+    optional int32 system_server_compilation_seconds = 7;
+
+    // Cache space at start of update.
+    optional int32 cache_space_free_start_mib = 8;
+
+    // Cache space at end of update.
+    optional int32 cache_space_free_end_mib = 9;
+};
