@@ -34,8 +34,8 @@ import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/biometrics/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/sensor/assist/enums.proto";
-import "frameworks/proto_logging/stats/enums/neuralnetworks/enums.proto";
 import "frameworks/proto_logging/stats/enums/net/enums.proto";
+import "frameworks/proto_logging/stats/enums/neuralnetworks/enums.proto";
 import "frameworks/proto_logging/stats/enums/os/enums.proto";
 import "frameworks/proto_logging/stats/enums/server/connectivity/data_stall_event.proto";
 import "frameworks/proto_logging/stats/enums/server/enums.proto";
@@ -599,8 +599,12 @@ message Atom {
         VmCreationRequested vm_creation_requested = 409 [(module) = "virtualizationservice"];
         CameraCompatControlEventReported camera_compat_control_event_reported = 411 [(module) = "framework"];
         TracingServiceReportEvent tracing_service_report_event = 424 [(module) = "framework"];
+        EarlyBootCompOsArtifactsCheckReported early_boot_comp_os_artifacts_check_reported = 419 [(module) = "art"];
+        IsolatedCompilationScheduled isolated_compilation_scheduled = 457 [(module) = "art"];
+        IsolatedCompilationEnded isolated_compilation_ended = 458 [(module) = "art"];
+        TelephonyAnomalyDetected telephony_anomaly_detected = 461 [(module) = "telephony"];
 
-        // StatsdStats tracks platform atoms with ids upto 500.
+        // StatsdStats tracks platform atoms with ids upto 750.
         // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
     }
 
@@ -779,6 +783,7 @@ message Atom {
         UceEventStats uce_event_stats = 10143 [(module) = "telephony"];
         PresenceNotifyEvent presence_notify_event = 10144 [(module) = "telephony"];
         GbaEvent gba_event = 10145 [(module) = "telephony"];
+        PerSimStatus per_sim_status = 10146 [(module) = "telephony"];
     }
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -2291,6 +2296,8 @@ message BluetoothAclConnectionStateChanged {
     // session for the same remote device.
     // Default: 0 if the device's metric id is unknown.
     optional int32 metric_id = 3;
+    // Used transport of this event.
+    optional android.bluetooth.TransportTypeEnum transport = 4;
 }
 
 /**
@@ -15302,6 +15309,66 @@ message VmCreationRequested {
     optional bool is_protected = 2;
     // Did the VM creation succeed
     optional bool creation_succeeded = 3;
+    // Binder exception Code thrown by createVm request
+    optional int32 binder_exception_code = 4;
+}
+
+/**
+ * Logs telemetry for Early boot CompOsArtifacts checks (done by odsign)
+ *
+ * odsign is a binary that runs during early boot. One of its responsibility is to
+ * check if the device can use compOS and check if so, validate the compos generated artifacts.
+ * An atom is pushed on each such check. Note: We do not push an atom if canUseCompos is false.
+ */
+message EarlyBootCompOsArtifactsCheckReported {
+  // Are the current Artifacts okay (This check is done by odrefresh).
+  // (current_artifacts_ok == true) => compilationRequired is false
+  optional bool current_artifacts_ok = 1;
+  // Has CompOs generated any Artifacts
+  optional bool comp_os_pending_artifacts_exists = 2;
+  // The device will be using CompOs generated artifacts. Note: the value of
+  // this is meaningless if current_artifacts_ok = true
+  optional bool use_comp_os_generated_artifacts = 3;
+}
+
+/**
+ * Logs telemetry when Isolation compilation job is scheduled.
+ *
+ * The atoms are sent by IsolatedCompilationService (fragment of system_server)
+ * when apex are staged and need compilation.
+ */
+message IsolatedCompilationScheduled {
+    enum Result {
+        SCHEDULING_RESULT_UNKNOWN = 0;
+        SCHEDULING_FAILURE = 1;
+        SCHEDULING_SUCCESS = 2;
+    }
+    optional Result scheduling_result = 1;
+}
+
+/**
+ * Logs telemetry Isolation compilation completion.
+ *
+ * The atoms is sent by IsolatedCompilationService by compilation ends
+ * and contain results/timings of compilation
+ */
+message IsolatedCompilationEnded {
+    enum Result {
+        RESULT_UNKNOWN = 0;
+        RESULT_SUCCESS = 1;
+        RESULT_UNKNOWN_FAILURE = 2;
+        RESULT_FAILED_TO_START = 3;
+        RESULT_JOB_CANCELED = 4;
+        RESULT_COMPILATION_FAILED = 5;
+        RESULT_UNEXPECTED_COMPILATION_RESULT = 6;
+        RESULT_COMPOSD_DIED = 7;
+    }
+    // Time between compilation job starts to when it ends.
+    // Note: this does not include the time between compilation job being scheduled (or when apex is staged)
+    // and it actually starting
+    optional int64 compilation_time_millis = 1;
+    // Result of compilation
+    optional Result compilation_result = 2;
 }
 
 /**
@@ -17111,7 +17178,7 @@ message PrivacyToggleDialogInteraction {
 /**
  * Logs when NNAPI model is compiled successfully
  * Logged from
- *   modules/NeuralNetworks/runtime/TelemetryWestworld.cpp
+ *   modules/NeuralNetworks/runtime/TelemetryStatsd.cpp
  */
 message NeuralNetworksCompilationCompleted {
     // Linux process uid for the package.
@@ -17129,10 +17196,11 @@ message NeuralNetworksCompilationCompleted {
     // Size: 32 byte
     optional bytes model_arch_hash = 4 [(log_mode) = MODE_BYTES];
 
-    // Devices identifier used by this compilation.
-    // Device identifier is a concatenation of [device name, =, and device version].
-    // If multiple devices are used, all device identifiers are sorted and concatenated
-    // with comma as a separator.
+    // Device driver identifier used by this compilation.
+    // NeuralNetworks models are compiled/prepared for one or more device drivers (e.g., DSP, GPU,
+    // TPU, CPU). The device driver identifier is a concatenation of [device driver name, =, and
+    // device driver version]. If multiple device drivers are used, all device driver identifiers
+    // are sorted and concatenated with comma as a separator.
     optional string device_id = 5;
 
     // Type of tensors used for inputs
@@ -17170,7 +17238,7 @@ message NeuralNetworksCompilationCompleted {
 /**
  * Logs when NNAPI model fails compilation
  * Logged from
- *   modules/NeuralNetworks/runtime/TelemetryWestworld.cpp
+ *   modules/NeuralNetworks/runtime/TelemetryStatsd.cpp
  */
 message NeuralNetworksCompilationFailed {
     // Linux process uid for the package.
@@ -17188,10 +17256,11 @@ message NeuralNetworksCompilationFailed {
     // Size: 32 byte
     optional bytes model_arch_hash = 4 [(log_mode) = MODE_BYTES];
 
-    // Devices identifier used by this compilation.
-    // Device identifier is a concatenation of [device name, =, and device version].
-    // If multiple devices are used, all device identifiers are sorted and concatenated
-    // with comma as a separator.
+    // Device driver identifier used by this compilation.
+    // NeuralNetworks models are compiled/prepared for one or more device drivers (e.g., DSP, GPU,
+    // TPU, CPU). The device driver identifier is a concatenation of [device driver name, =, and
+    // device driver version]. If multiple device drivers are used, all device driver identifiers
+    // are sorted and concatenated with comma as a separator.
     optional string device_id = 5;
 
     // Type of tensors used for inputs
@@ -17223,7 +17292,7 @@ message NeuralNetworksCompilationFailed {
  * Logs when NNAPI model is executed successfully
  *
  * Logged from
- *   modules/NeuralNetworks/runtime/TelemetryWestworld.cpp
+ *   modules/NeuralNetworks/runtime/TelemetryStatsd.cpp
  */
 message NeuralNetworksExecutionCompleted {
     // Linux process uid for the package.
@@ -17241,10 +17310,11 @@ message NeuralNetworksExecutionCompleted {
     // Size: 32 byte
     optional bytes model_arch_hash = 4 [(log_mode) = MODE_BYTES];
 
-    // Devices identifier used by this execution.
-    // Device identifier is a concatenation of [device name, =, and device version].
-    // If multiple devices are used, all device identifiers are sorted and concatenated
-    // with comma as a separator.
+    // Device driver identifier used by this execution.
+    // NeuralNetworks models are executed on one or more device drivers (e.g., DSP, GPU, TPU, CPU).
+    // The device driver identifier is a concatenation of [device driver name, =, and device driver
+    // version]. If multiple device drivers are used, all device driver identifiers are sorted and
+    // concatenated with comma as a separator.
     optional string device_id = 5;
 
     // Execution mode
@@ -17296,7 +17366,7 @@ message NeuralNetworksExecutionCompleted {
 /**
  * Logs when NNAPI model fails execution
  * Logged from
- *   modules/NeuralNetworks/runtime/TelemetryWestworld.cpp
+ *   modules/NeuralNetworks/runtime/TelemetryStatsd.cpp
  */
 message NeuralNetworksExecutionFailed {
     // Linux process uid for the package.
@@ -17314,10 +17384,11 @@ message NeuralNetworksExecutionFailed {
     // Size: 32 byte
     optional bytes model_arch_hash = 4 [(log_mode) = MODE_BYTES];
 
-    // Devices identifier used by this execution.
-    // Device identifier is a concatenation of [device name, =, and device version].
-    // If multiple devices are used, all device identifiers are sorted and concatenated
-    // with comma as a separator.
+    // Device driver identifier used by this execution.
+    // NeuralNetworks models are executed on one or more device drivers (e.g., DSP, GPU, TPU, CPU).
+    // The device driver identifier is a concatenation of [device driver name, =, and device driver
+    // version]. If multiple device drivers are used, all device driver identifiers are sorted and
+    // concatenated with comma as a separator.
     optional string device_id = 5;
 
     // Execution mode
@@ -17900,4 +17971,102 @@ message TracingServiceReportEvent {
   // UUID of the trace.
   optional int64 trace_uuid_lsb = 2;
   optional int64 trace_uuid_msb = 3;
+}
+
+/**
+ * Pulls status for a SIM.
+ *
+ * Each pull creates multiple atoms, one for each SIM. The atom holds the status for a SIM that's
+ * sensitive per carrier. The atom would be aggregated per carrier for analysis.
+ *
+ * Pulled from:
+ *   frameworks/opt/telephony/src/java/com/android/internal/telephony/metrics/MetricsCollector.java
+ */
+message PerSimStatus {
+    enum WfcMode {
+        UNKNOWN = 0;
+        WIFI_ONLY = 1;
+        CELLULAR_PREFERRED = 2;
+        WIFI_PREFERRED = 3;
+    }
+    enum SimVoltageClass {
+        VOLTAGE_CLASS_UNKNOWN = 0;
+        VOLTAGE_CLASS_A = 1;
+        VOLTAGE_CLASS_B = 2;
+        VOLTAGE_CLASS_C = 3;
+    }
+
+    // Index of the SIM, 0 for single-SIM devices.
+    optional int32 sim_slot_index = 1;
+
+    // Carrier ID of the SIM.
+    // See https://source.android.com/devices/tech/config/carrierid.
+    optional int32 carrier_id = 2;
+
+    // Indicates whether phone number source UICC provides a phone number
+    // and whether it agrees with other sources:
+    //  - 0: no number provided
+    //  - a positive integer (> 0): sources providing the same phone number
+    //    shall use the same integer. The integer shall start from 1, and
+    //    for each new unique source the next integer (2, 3, …) is used.
+    // This way, the raw phone number cannot be derived from the value of
+    // this field.
+    // This also allows a quick check of conflicts: any field > 1 means conflict,
+    // and the max means the count of unique phone numbers.
+    optional int32 phone_number_source_uicc = 3;
+
+    // Indicates whether phone number source CARRIER provides a phone number
+    // and whether it agrees with other sources.
+    // See field phone_number_source_uicc.
+    optional int32 phone_number_source_carrier = 4;
+
+    // Indicates whether phone number source IMS provides a phone number
+    // and whether it agrees with other sources.
+    // See field phone_number_source_uicc.
+    optional int32 phone_number_source_ims = 5;
+
+    // Indicates whether VoLTE is enabled
+    optional bool volte_enabled = 6;
+
+    // Indicates whether WFC is enabled
+    optional bool wfc_enabled = 7;
+
+    // Indicates the user's WFC mode
+    optional WfcMode wfc_mode = 8;
+
+    // Indicates the user's WFC mode when roaming
+    optional WfcMode wfc_roaming_mode = 9;
+
+    // Indicates the user's setting for video calling.
+    optional bool video_calling_enabled = 10;
+
+    // Indicates if data roaming is enabled
+    optional bool data_roaming_enabled = 11;
+
+    // Indicates the list of networks allowed by the user. Bitmask is encoded as
+    // TelephonyManager#NetworkTypeBitMask.
+    optional int64 allowed_networks_by_user = 12;
+
+    // Indicates if 2G is disabled by the user using the "Allow 2G" toggle
+    optional bool is_2g_disabled = 13;
+
+    // Indicates if PIN1 of the SIM card is enabled
+    optional bool is_pin1_enabled = 14;
+
+    // Indicates the lowest voltage class supported by the SIM
+    optional SimVoltageClass sim_voltage_class = 15;
+}
+
+/**
+ * Logs when a telephony anomaly is reported.
+ *
+ * Logged from:
+ *   frameworks/base/telephony/java/android/telephony/AnomalyReporter.java
+ */
+message TelephonyAnomalyDetected {
+    // Carrier ID of the SIM card.
+    // See https://source.android.com/devices/tech/config/carrierid.
+    optional int32 carrier_id = 1;
+    optional int64 event_id_lsb = 2;
+    optional int64 event_id_msb = 3;
 }
