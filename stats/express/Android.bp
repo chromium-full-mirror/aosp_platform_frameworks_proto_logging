@@ -36,6 +36,6 @@ cc_library_host_shared {
 filegroup {
     name: "metric_config_files",
     srcs: [
-        "catalog/*.cfg",
+        "catalog/**/*.cfg",
     ],
 }

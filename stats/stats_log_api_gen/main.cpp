@@ -15,7 +15,9 @@
 #include "frameworks/proto_logging/stats/attribution_node.pb.h"
 #include "java_writer.h"
 #include "java_writer_q.h"
+#include "java_writer_vendor.h"
 #include "native_writer.h"
+#include "native_writer_vendor.h"
 #include "rust_writer.h"
 #include "utils.h"
 
@@ -371,7 +373,7 @@ static int run(int argc, char const* const* argv) {
             return 1;
         }
 
-        if (moduleName.empty()) {
+        if (moduleName.empty() || moduleName == DEFAULT_MODULE_NAME) {
             fprintf(stderr, "Must supply --module if supplying a Java filename");
             return 1;
         }
@@ -382,9 +384,19 @@ static int run(int argc, char const* const* argv) {
             return 1;
         }
 
-        errorCount = android::stats_log_api_gen::write_stats_log_java(
-                out, atoms, attributionDecl, javaClass, javaPackage, minApiLevel, compileApiLevel,
-                supportWorkSource);
+        if (vendorProto.empty()) {
+            errorCount = android::stats_log_api_gen::write_stats_log_java(
+                    out, atoms, attributionDecl, javaClass, javaPackage, minApiLevel,
+                    compileApiLevel, supportWorkSource);
+        } else {
+            if (supportWorkSource) {
+                fprintf(stderr, "The attribution chain is not supported for vendor atoms");
+                return 1;
+            }
+
+            errorCount = android::stats_log_api_gen::write_stats_log_java_vendor(out, atoms,
+                    javaClass, javaPackage);
+        }
 
         fclose(out);
     }
