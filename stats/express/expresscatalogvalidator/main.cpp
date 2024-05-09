@@ -24,7 +24,7 @@ TEST(ExpressMetricTest, CatalogValidationTest) {
     std::map<std::string, ExpressMetric> metrics;
     ASSERT_TRUE(readCatalog("./catalog/", metrics));
 
-    std::unordered_map<std::string, int64_t> metricsIds;
+    MetricInfoMap metricsIds;
     ASSERT_TRUE(generateMetricsIds(metrics, metricsIds));
 }
 
