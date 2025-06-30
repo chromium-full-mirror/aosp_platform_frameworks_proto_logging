@@ -125,4 +125,3 @@ message DensityBasedCoarseLocationsUsageReported {
   // Is true if querying the provider returned any error.
   optional bool is_error = 2;
 }
-

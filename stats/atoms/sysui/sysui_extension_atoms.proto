@@ -33,6 +33,7 @@ extend Atom {
   optional CommunalHubWidgetEventReported communal_hub_widget_event_reported = 908 [(module) = "sysui"];
   optional PeripheralTutorialLaunched peripheral_tutorial_launched = 942 [(module) = "sysui"];
   optional ContextualEducationTriggered contextual_education_triggered = 971 [(module) = "sysui"];
+  optional OtpNotificationDisplayed otp_notification_displayed = 1032 [(module) = "sysui"];
   optional CommunalHubSnapshot communal_hub_snapshot = 10226 [(module) = "sysui"];
 }
 
@@ -100,7 +101,7 @@ message LauncherImpressionEventV2 {
 /**
  * Logs for Display Switch Latency Tracking.
  *
- * Next Tag: 22
+ * Next Tag: 24
 */
 message DisplaySwitchLatencyTracked {
 
@@ -154,6 +155,10 @@ message DisplaySwitchLatencyTracked {
     optional int32 onscreenturningon_to_ondrawn_ms = 20;
     // The time elapsed between the onDrawn callback and the onScreenTurnedOn call in SystemUI.
     optional int32 ondrawn_to_onscreenturnedon_ms = 21;
+    // Result of latency tracking - was it successful or what went wrong
+    optional TrackingResult tracking_result = 22;
+    // Status of screen wakelock in the system
+    optional ScreenWakelockStatus screen_wakelock_status = 23;
 
     enum StateEnum {
       // The device is in none of the above mentioned states.
@@ -178,6 +183,26 @@ message DisplaySwitchLatencyTracked {
       FREEFORM_APPS = 8;
       // Screen is off currently.
       SCREEN_OFF = 9;
+    }
+
+    enum ScreenWakelockStatus {
+      // Unknown status
+      SCREEN_WAKELOCK_STATUS_UNKNOWN = 0;
+      // There are no screen wakelocks causing the screen to be on
+      SCREEN_WAKELOCK_STATUS_NO_WAKELOCKS = 1;
+      // There are wakelocks causing the screen to be on
+      SCREEN_WAKELOCK_STATUS_HAS_SCREEN_WAKELOCKS = 2;
+    }
+
+    enum TrackingResult {
+      // Unknown result
+      UNKNOWN_RESULT = 0;
+      // Tracking was successful
+      SUCCESS = 1;
+      // Tracking entered corrupted state, latency tracking result is not correct
+      CORRUPTED = 2;
+      // Tracking timed out, latency tracking result is not correct
+      TIMED_OUT = 3;
     }
 
 }
@@ -341,4 +366,38 @@ message CommunalHubSnapshot {
 
   // The total number of widgets in the communal hub.
   optional int32 widget_count = 2;
+}
+
+/**
+ * Pushed atom. Logs information about a notification with a detected OTP, and whether system ui
+ * redacted it.
+ *
+ * Peak: 10 times in 1 minute | Avg: 5 per device per day
+ *
+ * Logged from frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/
+ * NotificationLockscreenUserManagerImpl
+ */
+message OtpNotificationDisplayed {
+    // Whether the notification got the OTP redaction
+    optional bool redacted = 1;
+
+    // The difference between the notification's "when" time and the earliest message timestamp in
+    // the sensitive notification. 0 if there are no messages attached to the notification.
+    optional int32 notification_earliest_time_diff = 2;
+
+    // Whether or not the device is locked
+    optional bool locked = 3;
+
+    // The difference between the last locked time of the device and the notification's
+    // earliest message time (or "when" time if there are no messages)
+    optional int32 last_lock_time_diff = 4;
+
+    // Whether the device is currently in a trusted place (currently just "connected to a wifi
+    // network"
+    optional bool in_trusted_place = 5;
+
+    // The difference between the last time the device registered as being in a trusted location
+    // (currently just "connected to a wifi network") of the device and the notification's
+    // earliest message time (or "when" time if there are no messages)
+    optional int32 last_trusted_location_time_diff = 6;
 }

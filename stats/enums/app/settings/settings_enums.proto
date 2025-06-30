@@ -23,6 +23,10 @@ option java_multiple_files = true;
  * The action performed in this event
  */
 enum Action {
+
+    // Reserved for biometrics
+    reserved 2145 to 2151;
+
     ACTION_UNKNOWN = 0;
     PAGE_VISIBLE = 1;
     PAGE_HIDE = 2;
@@ -1988,6 +1992,267 @@ enum Action {
     //  SUBTYPE: default connection policy, false is forbidden, true is allowed
     // OS: V
     ACTION_BLUETOOTH_PROFILE_LE_AUDIO_OFF = 1980;
+
+    // ACTION: Settings > Keyboard > Physical keyboard
+    //         > Physical Keyboard accessibility > Bounce keys > Bounce keys dialog
+    // CATEGORY: SETTINGS
+    ACTION_BOUNCE_KEYS_CUSTOM_VALUE_CHANGE = 1981;
+
+    // ACTION: Settings > Keyboard > Physical keyboard
+    //         > Physical Keyboard accessibility > Slow keys > Slow keys dialog
+    // CATEGORY: SETTINGS
+    ACTION_SLOW_KEYS_CUSTOM_VALUE_CHANGE = 1982;
+
+    // OPEN: Settings > System > Mouse -> Swap primary mouse button
+    // CATEGORY: SETTINGS
+    ACTION_MOUSE_SWAP_PRIMARY_BUTTON_ENABLED = 1983;
+    ACTION_MOUSE_SWAP_PRIMARY_BUTTON_DISABLED = 1984;
+
+    // OPEN: Settings > System > Mouse -> Reverse scrolling
+    // CATEGORY: SETTINGS
+    ACTION_MOUSE_REVERSE_VERTICAL_SCROLLING_ENABLED = 1985;
+    ACTION_MOUSE_REVERSE_VERTICAL_SCROLLING_DISABLED = 1986;
+
+    // OPEN: Settings > System > Language & region > Region > Change the region
+    //                > Show dialog > Click positive button
+    // CATEGORY: SETTINGS
+    ACTION_CHANGE_REGION_DIALOG_POSITIVE_BTN_CLICKED = 1987;
+
+    // OPEN: Settings > System > Language & region > Region > Change the region
+    //                > Show dialog > Click negative button
+    // CATEGORY: SETTINGS
+    ACTION_CHANGE_REGION_DIALOG_NEGATIVE_BTN_CLICKED = 1988;
+
+    // OPEN: Use ACTION_REGION_SETTINGS to open Settings > System
+    //       > Language & region > Region
+    // CATEGORY: SETTINGS
+    ACTION_OPEN_REGION_OUTSIDE_SETTINGS = 1989;
+
+    // OPEN: Use ACTION_FIRST_DAY_OF_WEEK_SETTINGS to open Settings > System
+    //       > Language & region > First day of week
+    // CATEGORY: SETTINGS
+    ACTION_OPEN_FIRST_DAY_OF_WEEK_OUTSIDE_SETTINGS = 1990;
+
+    // OPEN: Use ACTION_TEMPERATURE_UNIT_SETTINGS to open Settings > System
+    //       > Language & region > Temperature
+    // CATEGORY: SETTINGS
+    ACTION_OPEN_TEMPERATURE_UNIT_OUTSIDE_SETTINGS = 1991;
+
+    // OPEN: Use ACTION_NUMBERING_SYSTEM_SETTINGS to open Settings > System
+    //       > Language & region > Numbers preferences
+    // CATEGORY: SETTINGS
+    ACTION_OPEN_NUMBERING_SYSTEM_OUTSIDE_SETTINGS = 1992;
+
+    // OPEN: Use ACTION_MEASUREMENT_SYSTEM_SETTINGS to open Settings > System
+    //       > Language & region > Measurement system
+    // CATEGORY: SETTINGS
+    ACTION_OPEN_MEASUREMENT_SYSTEM_OUTSIDE_SETTINGS = 1993;
+
+    // OPEN: Settings > System > Mouse -> Controlled scrolling
+    // CATEGORY: SETTINGS
+    ACTION_MOUSE_SCROLLING_ACCELERATION_ENABLED = 1994;
+    ACTION_MOUSE_SCROLLING_ACCELERATION_DISABLED = 1995;
+
+    // OPEN: Settings > System > Mouse -> Scrolling speed
+    // CATEGORY: SETTINGS
+    // VALUE: mouse scrolling speed
+    ACTION_MOUSE_SCROLLING_SPEED_CHANGED = 1996;
+
+    // ACTION: Settings > Network & internet > SIMs > Mobile data
+    // CATEGORY: SETTINGS
+    ACTION_MOBILE_DATA = 1997;
+
+    // ACTION: Settings > Network & internet > SIMs > {network} > Wi-Fi calling > Use Wi-Fi calling
+    // CATEGORY: SETTINGS
+    ACTION_WIFI_CALLING = 1998;
+
+    // ACTION: Settings > Network & Internet > Adaptive connectivity > Use Adaptive connectivity
+    // CATEGORY: SETTINGS
+    ACTION_ADAPTIVE_CONNECTIVITY = 1999;
+
+    // ACTION: Settings > Network & Internet > Internet > Wi-Fi
+    // CATEGORY: SETTINGS
+    ACTION_WIFI = 2000;
+
+    // ACTION: Settings > Network & Internet > Hotspot & tethering > Wi-Fi hotspot
+    // CATEGORY: SETTINGS
+    ACTION_WIFI_HOTSPOT = 2001;
+
+    // ACTION: Settings > Battery > Battery Saver > Use Battery Saver
+    // CATEGORY: SETTINGS
+    ACTION_BATTERY_SAVER = 2002;
+
+    // ACTION: Settings > Battery > Battery Saver > Use Adaptive Battery
+    // CATEGORY: SETTINGS
+    ACTION_ADAPTIVE_BATTERY = 2003;
+
+    // ACTION: Settings > Battery > Battery Saver > Extreme Battery Saver
+    // CATEGORY: SETTINGS
+    ACTION_EXTREME_BATTERY_SAVER = 2004;
+
+    // ACTION: Settings > Battery
+    // CATEGORY: SETTINGS
+    ACTION_BATTERY_LEVEL = 2005;
+
+    // ACTION: Settings > Display & touch > Brightness level
+    // CATEGORY: SETTINGS
+    ACTION_BRIGHTNESS_LEVEL = 2006;
+
+    // ACTION: Settings > Display & touch > Adaptive brightness
+    // CATEGORY: SETTINGS
+    ACTION_ADAPTIVE_BRIGHTNESS = 2007;
+
+    // ACTION: Settings > Display & touch > Smooth display
+    // CATEGORY: SETTINGS
+    ACTION_SMOOTH_DISPLAY = 2008;
+
+    // ACTION: Settings > Display & touch > Dark theme
+    // CATEGORY: SETTINGS
+    ACTION_DARK_THEME = 2009;
+
+    // ACTION: Settings > Display & touch > Lock screen > Always show time and info
+    // CATEGORY: SETTINGS
+    ACTION_AMBIENT_DISPLAY_ALWAYS_ON = 2010;
+
+    // ACTION: Settings > Sound & vibration > Vibration & haptics > Use Vibration & haptics
+    // CATEGORY: SETTINGS
+    ACTION_VIBRATION_HAPTICS = 2011;
+
+    // ACTION: Settings > Sound & vibration > Media Volume
+    // CATEGORY: SETTINGS
+    ACTION_MEDIA_VOLUME = 2012;
+
+    // ACTION: Settings > Sound & vibration > Call volume
+    // CATEGORY: SETTINGS
+    ACTION_CALL_VOLUME = 2013;
+
+    // ACTION: Settings > Sound & vibration > Ring volume
+    // CATEGORY: SETTINGS
+    ACTION_RING_VOLUME = 2014;
+
+    // ACTION: Settings > Accessibility > Color and motion > Remove Animation
+    // CATEGORY: SETTINGS
+    ACTION_REMOVE_ANIMATION = 2015;
+
+    // ACTION: Bluetooth Sharing is triggered and Nearby Share entrypoint is shown
+    // CATEGORY: SETTINGS
+    ACTION_NEARBY_SHARE_ENTRYPOINT_SHOWN = 2016;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    ACTION_CHECK_FINGERPRINT_SETTINGS = 2017;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    ACTION_FINGERPRINTS_ENABLED_ON_KEYGUARD_SETTINGS = 2018;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    ACTION_FINGERPRINT_ENABLED_FOR_APP_SETTINGS = 2019;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    ACTION_FACE_ENABLED_ON_KEYGUARD_SETTINGS = 2020;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    ACTION_FACE_ENABLED_FOR_APP_SETTINGS = 2021;
+
+    // OPEN: Face Enroll SUW > Education
+    // CATEGORY: SETTINGS
+    ACTION_FACE_REQUIRE_ATTENTION_FROM_SUW = 2022;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    ACTION_FACE_REQUIRE_ATTENTION_FROM_SETTINGS = 2023;
+
+    // ACTION: Settings > Sound & vibration > Media > Pin media player
+    // CATEGORY: SETTINGS
+    ACTION_PIN_MEDIA_PLAYER = 2024;
+
+    // ACTION: Settings > Sound & vibration > Media > Show media on lock screen
+    // CATEGORY: SETTINGS
+    ACTION_SHOW_MEDIA_ON_LOCK_SCREEN = 2025;
+
+    // ACTION: Settings > Network & Internet > Adaptive connectivity > Auto-switch Wi-Fi to Cellular
+    // CATEGORY: SETTINGS
+    ACTION_ADAPTIVE_WIFI_SCORER = 2026;
+
+    // ACTION: Settings > Network & Internet > Adaptive connectivity > Auto-switch mobile network for battery life
+    // CATEGORY: SETTINGS
+    ACTION_ADAPTIVE_MOBILE_NETWORK = 2027;
+
+    // OPEN: Settings > System > Language & region > Region > Change the region
+    //                > Show dialog for the preferred language
+    //                > Click positive button
+    // CATEGORY: SETTINGS
+    ACTION_CHANGE_PREFERRED_LANGUAGE_REGION_POSITIVE_BTN_CLICKED = 2028;
+
+    // OPEN: Settings > System > Language & region > Region > Change the region
+    //                > Show dialog for the preferred language
+    //                > Click negative button
+    // CATEGORY: SETTINGS
+    ACTION_CHANGE_PREFERRED_LANGUAGE_REGION_NEGATIVE_BTN_CLICKED = 2029;
+
+    // OPEN: Settings > System > Language & region > System Languages
+    //                > Add a language > Search language
+    //                > Choose a language
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_LANGUAGE_AFTER_SEARCH_LANGUAGE = 2030;
+
+    // OPEN: Settings > System > Language & region > System Languages
+    //                > Add a language > Choose a language
+    //                > Search region > Choose a region
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_REGION_AFTER_SEARCH_REGION = 2031;
+
+    // OPEN: Settings > System > Language & region > System Languages
+    //                > Add a language > Search language
+    //                > No preferred language(click back key)
+    // CATEGORY: SETTINGS
+    ACTION_NO_PREFERRED_LANGUAGE_AFTER_SEARCH_LANGUAGE = 2032;
+
+    // OPEN: Settings > System > Language & region > System Languages
+    //                > Add a language > Choose a language
+    //                > Search region > No preferred region(click back key)
+    // CATEGORY: SETTINGS
+    ACTION_NO_PREFERRED_REGION_AFTER_SEARCH_REGION = 2033;
+
+    // OPEN: SUW Welcome Screen > Language picker page > region picker page
+    //                          > search region page > search region
+    //                          > Choose a region
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_REGION_AFTER_SEARCH_REGION_IN_SUW = 2034;
+
+    // OPEN: SUW Welcome Screen > Language picker page > region picker page
+    //                          > search region page > search region
+    //                          > No preferred region(click back key)
+    // CATEGORY: SETTINGS
+    ACTION_NO_PREFERRED_REGION_AFTER_SEARCH_REGION_IN_SUW = 2035;
+
+    // OPEN: SUW Welcome Screen > Language picker page
+    //                          > Choose a language from the suggested list
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_PREFERRED_LANGUAGE_FROM_SUGGESTED_LIST_IN_SUW = 2036;
+
+    // OPEN: SUW Welcome Screen > Language picker page > region picker page
+    //                          > Choose a region from the suggested list
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_PREFERRED_REGION_FROM_SUGGESTED_LIST_IN_SUW = 2037;
+
+    // OPEN: SUW Welcome Screen > Language picker page
+    //                          > Choose a language from the all languages list
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_PREFERRED_LANGUAGE_FROM_ALL_LIST_IN_SUW = 2038;
+
+    // OPEN: SUW Welcome Screen > Language picker page > region picker page
+    //                          > Choose a region from the all region list
+    // CATEGORY: SETTINGS
+    ACTION_CHOOSE_PREFERRED_REGION_FROM_ALL_LIST_IN_SUW = 2039;
+
+    // OPEN: SUW Welcome Screen > Set up using another device
+    // CATEGORY: SETTINGS
+    ACTION_RESTORE_SIMPLE_VIEW_RESULT_IN_SUW = 2040;
 }
 
 /**
@@ -5264,6 +5529,134 @@ enum PageId {
     // OPEN: Settings > Notifications > Notifications on lock screen
     // CATEGORY: SETTINGS
     SETTINGS_NOTIFICATIONS_ON_LOCK_SCREEN = 2132;
+
+    // OPEN: Settings -> Connected Devices -> Connection Preferences -> (select device)
+    // CATEGORY: SETTINGS
+    VIRTUAL_DEVICE_DETAILS = 2133;
+
+    // OPEN: Settings -> Connected Devices -> Connection Preferences -> (select device) -> Forget
+    // CATEGORY: SETTINGS
+    DIALOG_VIRTUAL_DEVICE_FORGET = 2134;
+
+    // Settings -> Keyboard -> Physical keyboard -> Physical keyboard accessibility -> Repeat keys
+    // CATEGORY: SETTINGS
+    PHYSICAL_KEYBOARD_REPEAT_KEYS = 2135;
+
+    // OPEN: Settings > System > Language & region > Region > Region settings
+    // CATEGORY: SETTINGS
+    REGION_SETTINGS = 2136;
+
+    // OPEN: Settings > System > Language & region > Region > Change the region
+    //                > Show dialog
+    // CATEGORY: SETTINGS
+    CHANGE_REGION_DIALOG = 2137;
+
+    // ACTION: Settings > Network & internet > Hotspot & tethering > Wi-Fi hotspot toggle
+    //   SUBTYPE: 0 is off, 1 is on
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to Action.ACTION_WIFI_HOTSPOT
+    ACTION_WIFI_HOTSPOT_TOGGLE = 2138 [deprecated = true];
+
+    // Settings -> Supervision
+    // CATEGORY: SETTINGS
+    SUPERVISION_DASHBOARD = 2139;
+
+    // ACTION: Settings > Notifications > Summarized notifications
+    // CATEGORY: SETTINGS
+    SUMMARIZED_NOTIFICATIONS = 2140;
+
+    // OPEN: Settings > Network & internet > Ethernet
+    // CATEGORY: SETTINGS
+    ETHERNET_SETTINGS = 2141;
+
+    // OPEN: Settings > Network & internet > SIMs > {network} > Satellite messaging -> see all apps
+    // CATEGORY: SETTINGS
+    SATELLITE_APPS_LIST = 2142;
+
+    // OPEN: Settings > Audio stream confirm dialog > Turn off talkback dialog
+    // CATEGORY: SETTINGS
+    DIALOG_AUDIO_STREAM_CONFIRM_TURN_OFF_TALKBACK = 2143;
+
+    // OPEN: Settings > Connected devices > Connection preferences > Audio sharing > Audio stream
+    //       > Turn off talkback dialog
+    // CATEGORY: SETTINGS
+    DIALOG_AUDIO_STREAM_MAIN_TURN_OFF_TALKBACK = 2144;
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_CHECK_FINGERPRINT_SETTINGS
+    ACTION_CHECK_FINGERPRINT = 2145 [deprecated = true];
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FINGERPRINT_ENABLED_ON_KEYGUARD_SETTINGS
+    ACTION_FINGERPRINT_ENABLED_ON_KEYGUARD = 2146 [deprecated = true];
+
+    // ACTION: Settings > Security & privacy > Device unlock > Fingerprint
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FINGERPRINT_ENABLED_FOR_APP_SETTINGS
+    ACTION_FINGERPRINT_ENABLED_FOR_APP = 2147 [deprecated = true];
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FACE_ENABLED_ON_KEYGUARD_SETTINGS
+    ACTION_FACE_ENABLED_ON_KEYGUARD = 2148 [deprecated = true];
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FACE_ENABLED_FOR_APP_SETTINGS
+    ACTION_FACE_ENABLED_FOR_APP = 2149 [deprecated = true];
+
+    // OPEN: Face Enroll SUW > Education
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FACE_REQUIRE_ATTENTION_FROM_SUW
+    ACTION_FACE_REQUIRE_ATTENTION_SUW = 2150 [deprecated = true];
+
+    // ACTION: Settings > Security & privacy > Device unlock > Face
+    // CATEGORY: SETTINGS
+    // DEPRECATED: This was added as page id by mistake, moved to
+    // Action.ACTION_FACE_REQUIRE_ATTENTION_FROM_SETTINGS
+    ACTION_FACE_REQUIRE_ATTENTION_SETTINGS = 2151 [deprecated = true];
+
+    // OPEN: Settings > Accessibility > Magnification > Cursor following
+    // CATEGORY: SETTINGS
+    DIALOG_MAGNIFICATION_CURSOR_FOLLOWING = 2152;
+
+    // OPEN: Settings > Display > Widgets on lock screen
+    // CATEGORY: SETTINGS
+    WIDGETS_ON_LOCK_SCREEN = 2153;
+
+    // OPEN: Settings > Display > Widgets on lockscreen > When to automatically
+    // show
+    // CATEGORY: SETTINGS
+    WHEN_TO_SHOW_WIDGETS_ON_LOCKSCREEN = 2154;
+
+    // OPEN: Settings > Audio stream confirm dialog > Audio sharing going on dialog
+    // CATEGORY: SETTINGS
+    DIALOG_AUDIO_STREAM_CONFIRM_TURN_OFF_AUDIO_SHARING = 2155;
+
+    // OPEN: SUW Welcome Screen > Language picker page
+    // CATEGORY: SETTINGS
+    LANGUAGE_PICKER_IN_SUW = 2156;
+
+    // OPEN: SUW Welcome Screen > Language picker page > Region picker
+    // CATEGORY: SETTINGS
+    REGION_PICKER_IN_SUW = 2157;
+
+    // OPEN: SUW Welcome Screen > Language picker page > Region picker
+    //                          > Search region
+    // CATEGORY: SETTINGS
+    REGION_SEARCH_IN_SUW = 2158;
+
+    // OPEN: Settings > Connected devices
+    // CATEGORY: SETTINGS
+    SETTINGS_CONNECTED_DEVICES_ENTRYPOINT = 2159;
 }
 
 // Battery Saver schedule types.
@@ -5312,4 +5705,30 @@ enum SimpleViewUsageTimeType {
     SIMPLE_VIEW_USAGE_TYPE_DISABLED_WITHIN_ONE_WEEK = 4;
     // disabled simple view over 1 week
     SIMPLE_VIEW_USAGE_TYPE_DISABLED_OVER_ONE_WEEK = 5;
+}
+
+// Settings External APIs request types
+enum ExtApiRequestType {
+    UNKNOWN_REQUEST = 0;
+    ACTION_READ = 1;
+    ACTION_WRITE = 2;
+    ACTION_GET_METADATA = 3;
+}
+
+// Result of requesting Settings data (ResultCode from GetSettingsValue and SetSettings)
+enum ExtApiResultType {
+    UNKNOWN_RESULT = 0;
+    RESULT_OK = 1;
+    // For all failures do not match below failure reason
+    RESULT_FAILURE = 2;
+    // Failures from read/write settings request
+    RESULT_FAILURE_UNSUPPORTED = 3;
+    RESULT_FAILURE_UNAVAILABLE = 4;
+    RESULT_FAILURE_REQUIRE_APP_PERMISSION = 5;
+    RESULT_FAILURE_DISALLOW = 6;
+    RESULT_FAILURE_INVALID_REQUEST = 7;
+    RESULT_FAILURE_INTERNAL_ERROR = 8;
+    RESULT_FAILURE_DISABLED = 9;
+    RESULT_FAILURE_RESTRICTED = 10;
+    RESULT_FAILURE_REQUIRE_USER_CONSENT = 11;
 }

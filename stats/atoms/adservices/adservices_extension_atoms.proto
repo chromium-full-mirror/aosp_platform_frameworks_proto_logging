@@ -225,6 +225,24 @@ extend Atom {
   [(module) = "adservices", (truncate_timestamp) = true];
   optional ScheduledCustomAudienceUpdateBackgroundJobRan scheduled_custom_audience_update_background_job_ran = 970
   [(module) = "adservices", (truncate_timestamp) = true];
+
+  optional AdServicesProcessLifecycleReported ad_services_process_lifecycle_reported = 1006
+  [(module) = "adservices", (truncate_timestamp) = true];
+  optional AdServicesProcessStableFlagsReported ad_services_process_stable_flags_reported = 1007
+  [(module) = "adservices", (truncate_timestamp) = true];
+  optional AdServicesFlagUpdateReported ad_services_flag_update_reported = 1008
+  [(module) = "adservices", (truncate_timestamp) = true];
+
+  optional ReportingWithDestinationPerformed reporting_with_destination_performed = 1013
+  [(module) = "adservices", (truncate_timestamp) = true];
+  optional NumberOfTypesOfReportingUrlsReceived number_of_types_of_reporting_url_received = 1014
+  [(module) = "adservices", (truncate_timestamp) = true];
+
+  optional MobileDataDownloadLatencyReported mobile_data_download_latency_reported = 1031
+  [(module) = "adservices", (truncate_timestamp) = true];
+
+  optional AdservicesMeasurementBackgroundJobInfo adservices_measurement_background_job_info = 1046
+  [(module) = "adservices", (truncate_timestamp) = true];
 }
 
 /**
@@ -473,7 +491,8 @@ message AdServicesEnrollmentTransactionStats {
   optional int32 datasource_record_count_pre = 6;
   optional int32 datasource_record_count_post = 7;
   optional int32 enrollment_file_latest_build_id = 8;
-  }
+  optional int32 latency_ms = 9;
+}
 
 /**
  * Logs for AdServices Consent Migration after OTA.
@@ -1105,6 +1124,9 @@ message GetAdSelectionDataBuyerInputGenerated {
 
   // Min size of encoded signals payloads
   optional int32 encoded_signals_size_min = 12;
+
+  // Number of custom audiences in this buyer input sending component ads
+  optional int32 num_custom_audiences_with_component_ads = 13;
 }
 
 /*
@@ -1218,6 +1240,9 @@ message PersistAdSelectionResultCalled {
 
     // The type of auction winner
     optional WinnerType winner = 1;
+
+    // Number of component ads in winner
+    optional int32 num_component_ads = 2;
 }
 
 /** Logs for Topics encryption during epoch computation */
@@ -1476,6 +1501,7 @@ message AdServicesMeasurementRegistrations {
   optional bool is_event_level_epsilon_configured = 15;
   optional bool is_trigger_aggregatable_value_filters_configured = 16;
   optional bool is_trigger_filtering_id_configured = 17;
+  optional bool is_trigger_context_id_configured = 18;
 }
 
 
@@ -1953,6 +1979,24 @@ message MobileDataDownloadFileGroupStats {
   // Note: we do not have owner_package since that's already transmitted.
 }
 
+/** Download latency stats logged after download completes. */
+message MobileDataDownloadLatencyReported {
+  // The number of download attempts needed to fully download the file group.
+  optional int32 download_attempt_count = 1;
+
+  // The download latency in milliseconds, which is the time elapsed between
+  // download started and download complete.
+  optional int64 download_latency_ms = 2;
+
+  // The total MDD download latency in milliseconds, which is the time elapsed
+  // between new config received and download complete.
+  // True E2E download latency = Flag propagation latency + MDD total download
+  // latency. Here we are talking about the later.
+  optional int64 total_latency_ms = 3;
+  optional MobileDataDownloadFileGroupStats file_group_stats = 4
+  [(log_mode) = MODE_BYTES];
+}
+
 /**
  * Logs when an AdServices measurement reports are being uploaded.
  */
@@ -1992,6 +2036,7 @@ message AdServicesMeasurementReportsUploaded {
     VERBOSE_DEBUG_TRIGGER_EVENT_ATTRIBUTIONS_PER_SOURCE_DESTINATION_LIMIT = 31;
     VERBOSE_DEBUG_TRIGGER_AGG_ATTRIBUTIONS_PER_SOURCE_DESTINATION_LIMIT = 32;
     VERBOSE_DEBUG_HEADER_ERROR = 33;
+    AGGREGATE_DEBUG_REPORT = 34;
     VERBOSE_DEBUG_UNKNOWN = 9999;
   }
 
@@ -2012,6 +2057,7 @@ message AdServicesMeasurementReportsUploaded {
   optional int32 retry_count = 7;
   optional int32 http_response_code = 8;
   optional bool is_marked_for_deletion = 9;
+  optional bool is_fake_report = 10;
 }
 
 /**
@@ -2239,3 +2285,123 @@ message ScheduledCustomAudienceUpdatePerformedAttemptedFailureReported {
   optional FailureAction failure_action = 2;
 }
 
+/**
+ * Logs for the stats of AdServices process lifecycle.
+ */
+message AdServicesProcessLifecycleReported {
+  // The type of an AdServices process event. It should be used to log the count of different types
+  // of AdServices process events and will be aggregated to imply the frequency of each event.
+  enum EventType {
+    UNKNOWN = 0;
+
+    // The AdServices process restarts.
+    RESTART = 1;
+
+    // The memory level of the AdServices process drops to a certain threshold.
+    LOW_MEMORY_LEVEL = 2;
+  }
+
+  // The type of an AdServices process event.
+  optional EventType event_type = 1;
+}
+
+/**
+ * Logs for the stats for AdServices Process Stable Flags framework.
+ */
+message AdServicesProcessStableFlagsReported {
+  // The latency to initialize flag values in microsecond.
+  optional int64 initialization_latency_us = 1;
+}
+
+/**
+ * Logs for the stats of AdServices flags updates.
+ */
+message AdServicesFlagUpdateReported {
+  // The number of cache missed flags in an event of AdServices flag update.
+  optional int32 num_of_cache_miss_flags = 1;
+}
+
+/**
+ Logs the number of report impression requests for each destination along with its status.
+*/
+message ReportingWithDestinationPerformed {
+  /* Type of reporting api: either report impression or report event */
+  optional android.adservices.service.ReportingType reportingType = 1;
+
+  /* Destination of this Report Impression call. */
+  optional android.adservices.service.ReportingCallDestination destination = 2;
+
+  /* Status of this Report Impression call. */
+  optional android.adservices.service.ReportingCallStatus status = 3;
+}
+
+/**
+Logs the number of different of reporting url returned by B&A
+*/
+message NumberOfTypesOfReportingUrlsReceived {
+  /* Number of top level seller reporting urls. */
+  optional int32 numberOfTopLevelSellerReportingUrl = 1;
+
+  /* Number of buyer reporting urls. */
+  optional int32 numberOfBuyerReportingUrl = 2;
+
+  /* Number of component seller reporting urls. */
+  optional int32 numberOfComponentSellerReportingUrl = 3;
+
+  /* Number of buyer event reporting urls. */
+  optional int32 numberOfBuyerEventReportingUrl = 4;
+
+  /* Number of top level seller event reporting urls. */
+  optional int32 numberOfTopLevelSellerEventReportingUrl = 5;
+
+  /* Number of component event reporting urls. */
+  optional int32 numberOfComponentEventReportingUrl = 6;
+}
+
+/** Logs the number of items processed per type per measurement background job. */
+message MeasurementBackgroundItemsInfo {
+  // Type of the items.
+  optional int32 item_type = 1;
+
+  // Number of items processed per type.
+  optional int32 number_of_items = 2;
+
+  // Timestamp of the oldest item processed per type per job.
+  optional int64 oldest_item_timestamp = 3;
+}
+
+/** Wrapper to log the nested number of items processed per type per measurement background job. */
+message RepeatedMeasurementBackgroundItemsInfo {
+   repeated MeasurementBackgroundItemsInfo items_info = 1;
+}
+
+/**
+ * Logging for Adservice's measurement background jobs information. Provides data for analyzing
+ * measurement background jobs' health and workload.
+ */
+message AdservicesMeasurementBackgroundJobInfo {
+  // A unique identifier for a background job
+  optional int32 job_id = 1;
+
+  // Information about items in the database before processing.
+  optional RepeatedMeasurementBackgroundItemsInfo database_items_before_processing = 2
+  [(log_mode) = MODE_BYTES];
+
+  // Information about items being processed in the background job.
+  // The number of items being processed doesn't always equal to items in the database before
+  // processing because there may be redirects and retries.
+  optional RepeatedMeasurementBackgroundItemsInfo items_processed = 3 [(log_mode) = MODE_BYTES];
+
+  // Time interval from the start to the end of an execution of a background job.
+  // It is on a milli-second basis.
+  optional int32 job_duration = 4;
+
+  // Type of the result code that implies different execution results of Adservices background jobs.
+  optional android.adservices.ExecutionResultCode execution_result_code = 5;
+
+  // The publicly returned reason onStopJob() was called.
+  // This is only applicable when the state is FINISHED, but may be undefined if
+  // JobService.onStopJob() was never called for the job.
+  // The default value is STOP_REASON_UNDEFINED.
+  optional android.app.job.StopReasonEnum public_stop_reason = 6;
+}

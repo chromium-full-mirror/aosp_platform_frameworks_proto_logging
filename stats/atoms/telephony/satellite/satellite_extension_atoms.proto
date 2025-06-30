@@ -134,6 +134,20 @@ message SatelliteController {
   optional int32 count_of_p2p_sms_available_notification_removed = 35;
   // Whether this satellite service is from NTN only carrier.
   optional bool is_ntn_only_carrier = 36;
+  // Version of satellite access config data.
+  optional int32 version_of_satellite_access_config = 37;
+  // Total count of successful attempts for receiving SOS SMS.
+  optional int32 count_of_incoming_datagram_type_sos_sms_success = 38;
+  // Total count of failed attempts for receiving SOS SMS.
+  optional int32 count_of_incoming_datagram_type_sos_sms_fail = 39;
+  // Total count of successful attempts for transferring P2P SMS.
+  optional int32 count_of_outgoing_datagram_type_sms_success = 40;
+  // Total count of failed attempts for transferring P2P SMS.
+  optional int32 count_of_outgoing_datagram_type_sms_fail = 41;
+  // Total count of successful attempts for receiving P2P SMS.
+  optional int32 count_of_incoming_datagram_type_sms_success = 42;
+  // Total count of failed attempts for receiving P2P SMS.
+  optional int32 count_of_incoming_datagram_type_sms_fail = 43;
 }
 
 /**
@@ -313,6 +327,16 @@ message CarrierRoamingSatelliteSession {
   optional int32 count_of_incoming_mms = 15;
   // Total number of outgoing mms sent during the session
   optional int32 count_of_outgoing_mms = 16;
+  // satellite supported services
+  repeated int32 supported_satellite_services = 17;
+  // Data Supported mode at satellite session
+  optional int32 service_data_policy = 18;
+  // Total data consumed per satellite session
+  optional int64 satellite_data_consumed_bytes = 19;
+  // Whether device is in DSDS mode
+  optional bool is_multi_sim = 20;
+  // Whether the service is Carrier Roaming NB-Iot NTN network or not.
+  optional bool is_nb_iot_ntn = 21;
 }
 
 /**
@@ -337,6 +361,12 @@ message CarrierRoamingSatelliteControllerStats {
   optional int32 carrier_id = 8;
   // Whether this device is entitled or not.
   optional bool is_device_entitled = 9;
+  // Whether device is in DSDS mode
+  optional bool is_multi_sim = 10;
+  // Count of how many satellite sessions have been opened
+  optional int32 count_of_satellite_sessions = 11;
+  // Whether the service is Carrier Roaming NB-Iot NTN network or not.
+  optional bool is_nb_iot_ntn = 12;
 }
 
 /**
@@ -362,6 +392,12 @@ message SatelliteEntitlement {
   optional bool is_retry = 4;
   // Total number of times this event has occurred
   optional int32 count = 5;
+  // allowed service entitlement status
+  optional bool is_allowed_service_entitlement = 6;
+  // service type entitlement
+  repeated int32 entitlement_service_type = 7;
+  // data policy entitlement
+  optional android.telephony.SatelliteEntitlementServicePolicy entitlement_data_policy = 8;
 }
 
 /**
