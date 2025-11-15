@@ -104,4 +104,34 @@ enum TerribleErrorType {
   // Indicate the error state that tethering was started with a placeholder request (i.e. we
   // couldn't find a pending request for the link layer event).
   TYPE_TETHER_WITH_PLACEHOLDER_REQUEST = 8;
+  // Indicate the error state that the ConnectivityService attempts to clean up
+  // the bypassing private DNS permission for a delegate UID, however, the DNS
+  // resolver doesn't know about this UID and setAllowBypassPrivateDnsOnNetwork API
+  // returns ENOENT.
+  TYPE_DISALLOW_BYPASS_PRIVATE_DNS_FOR_DELEGATE_UID_ENOENT = 9;
+  // Indicate the error state that the ConnectivityService attempts to
+  // set to allow bypassing the VPN permission for a delegate UID, however,
+  // allowBypassVpnOnNetwork API returns a non EEXIST error.
+  TYPE_ALLOW_BYPASS_VPN_FOR_DELEGATE_UID_ERROR = 10;
+  // Indicate the error state that the ConnectivityService attempts to
+  // set to allow bypassing the private DNS permission for a delegate UID,
+  // however, setAllowBypassPrivateDnsOnNetwork API returns a non EEXIST
+  // error.
+  TYPE_ALLOW_BYPASS_PRIVATE_DNS_FOR_DELEGATE_UID_ERROR = 11;
+  // Indicate WiFi tethering was enabled with an interface name that maps to a different type.
+  TYPE_TETHER_WIFI_TYPE_MISMATCH = 12;
+  // Indicate WiFi P2P tethering was enabled with an interface name that maps to a different type.
+  TYPE_TETHER_WIFIP2P_TYPE_MISMATCH = 13;
+}
+
+// Type of critical bytes event.
+enum CriticalBytesEventType {
+  CRITICAL_BYTES_EVENT_TYPE_UNKNOWN = 0;
+
+  /**
+   * Reports tx/rx bytes generated on satellite networks.
+   * Logged when the last satellite network disconnects.
+   */
+  CRITICAL_BYTES_EVENT_TYPE_SATELLITE_COARSE_TX_USAGE = 1;
+  CRITICAL_BYTES_EVENT_TYPE_SATELLITE_COARSE_RX_USAGE = 2;
 }

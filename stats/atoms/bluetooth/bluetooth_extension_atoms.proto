@@ -76,6 +76,13 @@ extend Atom {
         = 988 [(module) = "bluetooth"];
     optional HearingDeviceActiveEventReported hearing_device_active_event_reported
         = 1021 [(module) = "bluetooth"];
+    optional ChannelSoundingTypesSupported channel_sounding_types_supported
+        = 1070 [(module) = "bluetooth"];
+    optional ChannelSoundingRequesterSessionReported channel_sounding_requester_session_reported
+        = 1084 [(module) = "bluetooth"];
+    optional BluetoothPbapClientContactDownloadReported bluetooth_pbap_client_contact_download_reported
+        = 1104 [(module) = "bluetooth"];
+
 }
 
 /**
@@ -709,8 +716,14 @@ message HearingDeviceActiveEventReported {
   enum DeviceType {
     UNKNOWN_TYPE = 0;
     CLASSIC = 1;
-    ASHA = 2;
-    LE_AUDIO = 3;
+    // Deprecated, use ASHA_ONLY or ASHA_DUAL instead.
+    ASHA = 2 [deprecated = true];
+    // Deprecated, use LE_AUDIO_ONLY or LE_AUDIO_DUAL instead.
+    LE_AUDIO = 3 [deprecated = true];
+    ASHA_ONLY = 4;
+    LE_AUDIO_ONLY = 5;
+    ASHA_DUAL = 6;
+    LE_AUDIO_DUAL = 7;
   }
   enum TimePeriod {
     UNKNOWN_TIME_PERIOD = 0;
@@ -724,4 +737,109 @@ message HearingDeviceActiveEventReported {
   optional TimePeriod time_period = 2;
   // Remote Device Information
   optional BluetoothRemoteDeviceInformation remote_device_information = 3 [(log_mode) = MODE_BYTES];
+}
+
+/**
+ * Logs the Channel Sounding types Supported by the device.
+ *
+ * Logged from:
+ *     packages/modules/Bluetooth
+ *
+ * Estimated Logging Rate:
+ *     Peak: 1 time in 1 day | Avg: 1 per device per day
+ */
+message ChannelSoundingTypesSupported {
+  // The channel sounding types
+  repeated android.bluetooth.ChannelSoundingType cs_types = 1;
+}
+
+/**
+ * Logs the Channel Sounding measurement session as requester
+ *
+ * Logged from:
+ *     packages/modules/Bluetooth
+ *
+ * Estimated Logging Rate:
+ *     Peak: 100 times in 1 day | Avg: 1 per device per day
+ */
+message ChannelSoundingRequesterSessionReported {
+  // Locally generated id for event matching
+  optional int32 metric_id = 1;
+
+  // Uids of the apps which request the measurement
+  repeated int32 app_uids = 2 [(is_uid) = true];
+
+  // Channel Sounding security levels requested by different apps
+  repeated android.bluetooth.ChannelSoundingSecurityLevel security_levels = 3;
+
+  // Intervals requested by different apps
+  repeated int32 measurement_interval_ms = 4;
+
+  // The reason about why the session is stopped
+  optional android.bluetooth.ChannelSoundingStopReason stop_reason = 5;
+
+  // The channel sounding setup latency
+  optional int32 setup_latency_ms = 6;
+
+  // The duration of measurement session from start to stop
+  optional int32 duration_seconds = 7;
+
+  // If the back to back was detected, the device is used as both requester and responder
+  optional bool back_to_back = 8;
+
+  // The channel sounding type used for this session
+  optional android.bluetooth.ChannelSoundingType cs_type = 9;
+
+  // The minimum number of subevent_len from the procedure_enable_complete command
+  optional int32 min_subevent_len = 10;
+
+  // The count of min_subevent_len, use to estimate the duration of min_subevent_len
+  optional int32 min_subevent_len_count = 11;
+}
+
+/**
+ * Logs BluetoothPbapClient contact downloads.
+ *
+ * Logged from:
+ *     packages/modules/Bluetooth
+ *
+ * Estimated Logging Rate:
+ *     Peak: 100 times in 1 day | Avg: 10 per device per day
+ *     Once per Bluetooth connection.
+ */
+message BluetoothPbapClientContactDownloadReported {
+  // Connecting device information (phone model)
+  optional int32 metrics_id = 1;
+  // BluetoothPbapClient download status
+  optional android.bluetooth.BluetoothPbapClientContactDownloadStatus
+      download_status = 2;
+  // Phonebooks downloaded
+  optional PhonebookDownloads phonebook_downloads = 3
+      [ (log_mode) = MODE_BYTES ];
+}
+
+message PhonebookDownloads {
+  // Phonebooks downloaded
+  repeated PhonebookDownload phonebook_download = 1;
+}
+
+/**
+ * BluetoothPbapClient Phonebook download information.
+ */
+message PhonebookDownload {
+  // Phonebook type
+  optional android.bluetooth.BluetoothPbapClientPhonebookType phonebook_type = 1;
+  // Phonebook download status
+  optional android.bluetooth.BluetoothPbapClientPhonebookDownloadStatus status =
+      2;
+  // Actual number of contacts downloaded
+  optional uint64 actual_contacts = 3;
+  // Expected number of contacts downloaded
+  optional uint64 expected_contacts = 4;
+  // Total time spent downloading contacts
+  optional uint64 total_duration_millis = 5;
+  // Fraction of time spent storing contacts
+  optional uint64 storage_duration_millis = 6;
+  // Number of contacts images
+  optional uint64 contacts_with_images = 7;
 }

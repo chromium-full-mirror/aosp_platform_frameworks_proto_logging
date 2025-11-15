@@ -148,6 +148,10 @@ message SatelliteController {
   optional int32 count_of_incoming_datagram_type_sms_success = 42;
   // Total count of failed attempts for receiving P2P SMS.
   optional int32 count_of_incoming_datagram_type_sms_fail = 43;
+  // Version of carrier roaming satellite config data.
+  optional int32 carrier_roaming_satellite_config_version = 44;
+  // Max allowed data mode for satellite data.
+  optional int32 max_allowed_data_mode = 45;
 }
 
 /**
@@ -337,6 +341,49 @@ message CarrierRoamingSatelliteSession {
   optional bool is_multi_sim = 20;
   // Whether the service is Carrier Roaming NB-Iot NTN network or not.
   optional bool is_nb_iot_ntn = 21;
+  // Total number of data connections during satellite session
+  optional int32 count_of_data_connections = 22;
+  // last fail causes at the disconnections during satellite session
+  // The value is defined in
+  // frameworks/base/telephony/java/android/telephony/DataFailCause.java
+  repeated int32 last_fail_causes = 23;
+  // Total number of data disconnections during satellite session
+  optional int32 count_of_data_disconnections = 24;
+  // Total number of data stalls during satellite session
+  optional int32 count_of_data_stalls = 25;
+  // Average uplink bandwidth for the satellite session
+  optional int32 average_uplink_bandwidth_kbps = 26;
+  // Average downlink bandwidth for the satellite session
+  optional int32 average_downlink_bandwidth_kbps = 27;
+   // Minimum uplink bandwidth for the satellite session
+  optional int32 min_uplink_bandwidth_kbps = 28;
+  // Maximum uplink bandwidth for the satellite session
+  optional int32 max_uplink_bandwidth_kbps = 29;
+   // Minimum downlink bandwidth for the satellite session
+  optional int32 min_downlink_bandwidth_kbps = 30;
+  // Maximum downlink bandwidth for the satellite session
+  optional int32 max_downlink_bandwidth_kbps = 31;
+  // Active Satellite constrained network Applications package name at Satellite session.
+  // Note: Application active at satellite constrained network only
+  // if PROPERTY_SATELLITE_DATA_OPTIMIZED meta data is set in application
+  // manifest file.
+  // (Ref: frameworks/base/telephony/java/android/telephony/satellite/SatelliteManager.java)
+  // Note: Maximum of Top 5 satellite apps with most data consumed at satellite session 
+  // to be captured
+  repeated string satellite_supported_apps = 32;
+  // Active Satellite constrained network Applications uid at Satellite session.
+  // Note: Application active at satellite constrained network only
+  // if PROPERTY_SATELLITE_DATA_OPTIMIZED meta data is set in application
+  // manifest file.
+  // (Ref: frameworks/base/telephony/java/android/telephony/satellite/SatelliteManager.java)
+  // Note: Maximum of Top 5 satellite apps with most data consumed at satellite session 
+  // to be captured
+  repeated int32 satellite_supported_uids = 33 [(is_uid) = true];
+  // Satellite Data Consumed in Bytes by satellite network Applications
+  // (Ex: Pixel Weather, Accuweather etc) for the satellite session
+  // Note: Maximum of Top 5 satellite apps with most data consumed at satellite session 
+  // to be captured
+  repeated int64 per_app_satellite_data_consumed_bytes = 34;
 }
 
 /**

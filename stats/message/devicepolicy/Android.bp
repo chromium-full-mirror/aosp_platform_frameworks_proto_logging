@@ -1,5 +1,4 @@
-//
-// Copyright (C) 2023 The Android Open Source Project
+// Copyright (C) 2025 The Android Open Source Project
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,28 +11,28 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-//
 
 package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-cc_library_static {
-    name: "ot-daemon-atom-cc-proto-lite",
+java_library_static {
+    name: "devicepolicyprotosnano",
     proto: {
-        type: "lite",
-        // Need to be able to see the .pb.h files that are generated
-        export_proto_headers: true,
-        include_dirs: [
-            "external/protobuf/src",
-            "frameworks/proto_logging/stats",
-        ],
+        type: "nano",
     },
     srcs: [
-        "threadnetwork_atoms.proto",
-        ":libstats_atom_options_protos",
-        ":libprotobuf-internal-descriptor-proto",
+        ":device_policy_enums_proto",
+        "*.proto",
     ],
-    min_sdk_version: "30",
-    apex_available: [ "com.android.tethering" ],
+    java_version: "1.8",
+    target: {
+        android: {
+            jarjar_rules: "jarjar-rules.txt",
+        },
+        host: {
+            static_libs: ["libprotobuf-java-nano"],
+        },
+    },
+    sdk_version: "core_platform",
 }

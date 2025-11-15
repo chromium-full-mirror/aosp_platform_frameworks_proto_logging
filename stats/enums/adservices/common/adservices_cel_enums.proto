@@ -132,6 +132,21 @@ enum ErrorCode {
   // Package Deny process failure service disabled.
   PACKAGE_DENY_PROCESS_ERROR_DISABLED = 33;
 
+  // Public or private key is invalid.
+  HPKE_INVALID_KEY = 34;
+
+  // The algorithm chosen is not found by the cryptographic provider.
+  HPKE_ALGORITHM_NOT_FOUND = 35;
+
+  // Underlying HPKE class cannot be located.
+  HPKE_CLASS_NOT_FOUND = 36;
+
+  // Error while encrypting message.
+  HPKE_ENCRYPTION_EXCEPTION = 37;
+
+  // Error while decrypting ciphertext.
+  HPKE_DECRYPTION_EXCEPTION = 38;
+
   // SPE Errors: 901 - 930
   // Get an unavailable job execution start timestamp when calculating the execution latency.
   SPE_UNAVAILABLE_JOB_EXECUTION_START_TIMESTAMP = 901;
@@ -400,6 +415,12 @@ enum ErrorCode {
 
   // Error occurred when trying to validate the UID of the calling app.
   MEASUREMENT_UID_CHECK_FAILURE = 2023;
+
+  // Error occurred when trying to execute a background job.
+  MEASUREMENT_BACKGROUND_JOB_FAILURE = 2024;
+
+  // Timeout occurred when trying to get instance of an ODP system event manager
+  MEASUREMENT_REGISTRATION_ODP_GET_MANAGER_TIMEOUT = 2025;
 
   // Fledge (PA), PAS errors: 3001 - 4000
   // Exception while PAS unable to find the service.
@@ -1307,6 +1328,9 @@ enum ErrorCode {
 
   // UX Enum is unsupported
   UNSUPPORTED_UX = 4016;
+
+  // Exception when calling setAdsPersonalizationStatus API
+  SET_ADS_PERSONALIZATION_STATUS_ERROR = 4017;
 
   // FederatedCompute errors: 5001-6000
   // Datastore exception while deleting a federated task.

@@ -37,7 +37,6 @@ import "frameworks/proto_logging/stats/atoms/locale/locale_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/location/location_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/media/media_drm_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/wearsysui/wearsysui_atoms.proto";
-import "frameworks/proto_logging/stats/atoms/providers/mediaprovider/media_provider_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/sysui/sysui_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/usb/usb_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/view/inputmethod/inputmethod_atoms.proto";
@@ -84,8 +83,7 @@ import "frameworks/proto_logging/stats/enums/service/procstats_enum.proto";
 import "frameworks/proto_logging/stats/enums/stats/connectivity/connectivity_service.proto";
 import "frameworks/proto_logging/stats/enums/stats/connectivity/network_stack.proto";
 import "frameworks/proto_logging/stats/enums/stats/connectivity/tethering.proto";
-import "frameworks/proto_logging/stats/enums/stats/dnsresolver/dns_resolver.proto";
-import "frameworks/proto_logging/stats/enums/stats/devicepolicy/device_policy.proto";
+import "frameworks/proto_logging/stats/enums/stats/dnsresolver/dns_resolver_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/devicepolicy/device_policy_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/docsui/docsui_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/accessibility/accessibility_enums.proto";
@@ -112,7 +110,10 @@ import "frameworks/proto_logging/stats/enums/view/enums.proto";
 import "frameworks/proto_logging/stats/enums/wifi/enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/textclassifier/textclassifier_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/otaupdate/updateengine_enums.proto";
-import "frameworks/proto_logging/stats/message/mediametrics_message.proto";
+import "frameworks/proto_logging/stats/message/connectivity/data_stall_event.proto";
+import "frameworks/proto_logging/stats/message/connectivity/network_stack.proto";
+import "frameworks/proto_logging/stats/message/devicepolicy/device_policy.proto";
+import "frameworks/proto_logging/stats/message/mediametrics/mediametrics_message.proto";
 import "frameworks/proto_logging/stats/atoms/devicelogs/device_logs_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/wearservices/wearservices_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/wear/media/wear_media_atoms.proto";
@@ -196,7 +197,7 @@ message Atom {
                 42 [(module) = "framework", (module) = "statsdtest"];
         IsolatedUidChanged isolated_uid_changed =
                 43 [(module) = "framework", (module) = "statsd", (module) = "statsdtest"];
-        PacketWakeupOccurred packet_wakeup_occurred = 44 [(module) = "framework"];
+        PacketWakeupOccurred packet_wakeup_occurred = 44 [(module) = "framework", deprecated = true];
         WallClockTimeShifted wall_clock_time_shifted = 45 [(module) = "framework"];
         AnomalyDetected anomaly_detected = 46 [(module) = "statsd"];
         AppBreadcrumbReported app_breadcrumb_reported = 47
@@ -209,7 +210,7 @@ message Atom {
         WifiMulticastLockStateChanged wifi_multicast_lock_state_changed = 53 [(module) = "wifi"];
         AppStartMemoryStateCaptured app_start_memory_state_captured = 55 [(module) = "framework"];
         ShutdownSequenceReported shutdown_sequence_reported = 56 [(module) = "framework"];
-        BootSequenceReported boot_sequence_reported = 57;
+        BootSequenceReported boot_sequence_reported = 57 [(module) = "bootstats"];
         OverlayStateChanged overlay_state_changed =
                 59 [(module) = "framework", (module) = "statsdtest"];
         ForegroundServiceStateChanged foreground_service_state_changed
@@ -467,11 +468,13 @@ message Atom {
         MediaProviderIdleMaintenanceFinished media_provider_idle_maintenance_finished =
             237 [(module) = "mediaprovider"];
         RebootEscrowRecoveryReported reboot_escrow_recovery_reported = 238 [(module) = "framework"];
-        BootTimeEventDuration boot_time_event_duration_reported = 239 [(module) = "framework"];
+        BootTimeEventDuration boot_time_event_duration_reported =
+                239 [(module) = "framework", (module) = "bootstats"];
         BootTimeEventElapsedTime boot_time_event_elapsed_time_reported =
-                240 [(module) = "framework"];
-        BootTimeEventUtcTime boot_time_event_utc_time_reported = 241;
-        BootTimeEventErrorCode boot_time_event_error_code_reported = 242 [(module) = "framework"];
+                240 [(module) = "framework", (module) = "bootstats"];
+        BootTimeEventUtcTime boot_time_event_utc_time_reported = 241 [(module) = "bootstats"];
+        BootTimeEventErrorCode boot_time_event_error_code_reported =
+                242 [(module) = "framework", (module) = "bootstats"];
         UserspaceRebootReported userspace_reboot_reported = 243 [(module) = "framework"];
         NotificationReported notification_reported = 244 [(module) = "framework"];
         sysui.NotificationPanelReported notification_panel_reported = 245 [(module) = "sysui"];
@@ -621,7 +624,8 @@ message Atom {
         AppSearchPutDocumentStatsReported app_search_put_document_stats_reported = 348 [(module) = "appsearch"];
         sysui.DeviceControlChanged device_control_changed = 349 [(module) = "sysui"];
         DeviceStateChanged device_state_changed = 350 [(module) = "framework"];
-        input.InputDeviceRegistered inputdevice_registered = 351 [(module) = "framework"];
+        input.InputDeviceRegistered inputdevice_registered =
+            351 [(module) = "framework", (module) = "input"];
         sysui.SmartSpaceCardReported smartspace_card_reported = 352 [(module) = "sysui"];
         AuthPromptAuthenticateInvoked auth_prompt_authenticate_invoked = 353 [(module) = "framework"];
         AuthManagerCanAuthenticateInvoked auth_manager_can_authenticate_invoked = 354 [(module) = "framework"];
@@ -644,7 +648,8 @@ message Atom {
         AppProcessDied app_process_died = 373 [(module) = "framework"];
         NetworkIpReachabilityMonitorReported network_ip_reachability_monitor_reported =
             374 [(module) = "network_stack"];
-        input.SlowInputEventReported slow_input_event_reported = 375 [(module) = "input"];
+        input.SlowInputEventReported slow_input_event_reported =
+            375 [(module) = "input"];
         ANROccurredProcessingStarted anr_occurred_processing_started = 376 [(module) = "framework"];
         AppSearchRemoveStatsReported app_search_remove_stats_reported = 377 [(module) = "appsearch"];
         MediaCodecReported media_codec_reported =
@@ -808,7 +813,7 @@ message Atom {
         VmCpuStatusReported vm_cpu_status_reported = 522 [(module) = "virtualizationservice", deprecated = true];
         VmMemStatusReported vm_mem_status_reported = 523 [(module) = "virtualizationservice", deprecated = true];
         PackageInstallationSessionReported package_installation_session_reported = 524 [(module) = "framework"];
-        DefaultNetworkRematchInfo default_network_rematch_info = 525 [(module) = "connectivity"];
+        DefaultNetworkRematch default_network_rematch = 525 [(module) = "connectivity"];
         NetworkSelectionPerformance network_selection_performance = 526 [(module) = "connectivity"];
         NetworkNsdReported network_nsd_reported = 527 [(module) = "connectivity"];
         BluetoothDisconnectionReasonReported bluetooth_disconnection_reason_reported = 529 [(module) = "bluetooth"];
@@ -877,8 +882,6 @@ message Atom {
         view.inputmethod.ImeRequestFinished ime_request_finished = 581 [(module) = "framework"];
         usb.UsbComplianceWarningsReported usb_compliance_warnings_reported = 582 [(module) = "framework"];
         locale.AppSupportedLocalesChanged app_supported_locales_changed = 583 [(module) = "framework"];
-        providers.mediaprovider.MediaProviderVolumeRecoveryReported
-            media_provider_volume_recovery_reported = 586 [(module) = "mediaprovider"];
         hardware.biometrics.BiometricPropertiesCollected
             biometric_properties_collected = 587 [(module) = "framework"];
         kernel.KernelWakeupAttributed kernel_wakeup_attributed = 588 [(module) = "framework"];
@@ -934,6 +937,7 @@ message Atom {
     extensions 579; // AppSearchSchemaMigrationStatsReported app_search_schema_migration_stats_reported
     extensions 584; // ApplicationGrammaticalInflectionChanged application_grammatical_inflection_changed
     extensions 585; // CredentialManagerApiCalled credential_manager_api_called
+    extensions 586; // MediaProviderVolumeRecoveryReported media_provider_volume_recovery_reported
     extensions 593; // ExpressHistogramSampleReported express_histogram_sample_reported
     extensions 598; // AdServicesBackCompatGetTopicsReported ad_services_back_compat_get_topics_reported
     extensions 599; // AdServicesBackCompatEpochComputationClassifierReported ad_services_back_compat_epoch_computation_classifier_reported
@@ -1181,7 +1185,7 @@ message Atom {
     extensions 847; // PersistAdSelectionResultCalled persist_ad_selection_result_called
     extensions 848; // ServerAuctionKeyFetchCalled server_auction_key_fetch_called
     extensions 849; // ServerAuctionBackgroundKeyFetchScheduled server_auction_background_key_fetch_enabled
-    extensions 850; // VpnConnectionStateChanged vpn_connection_state_changed
+    // reserved 850
     extensions 851; // VpnConnectionReported vpn_connection_reported
     extensions 852; // CarWakeupFromSuspendReported car_wakeup_from_suspend_reported
     extensions 853; // ExcessiveBinderProxyCountReported excessive_binder_proxy_count_reported
@@ -1375,13 +1379,82 @@ message Atom {
     extensions 1046; // AdservicesMeasurementBackgroundJobInfo adservices_measurement_background_job_info
     extensions 1047; // AppSearchVmPayloadStatsReported app_search_vm_payload_stats_reported
     extensions 1048; // ClipboardGetEventReported clipboard_get_event_reported
+    extensions 1049; // PermissionManagerPageInteraction permission_manager_page_interaction
+    extensions 1050; // AppSearchAppOpenEventIndexerStatsReported app_search_app_open_event_indexer_stats_reported
+    extensions 1051; // ThermalHeadroomListenerDataReported thermal_headroom_listener_data_reported
+    extensions 1052; // CpuHeadroomReported cpu_headroom_reported
+    extensions 1053; // GpuHeadroomReported gpu_headroom_reported
+    extensions 1054; // AdvancedProtectionUsbStateChangeErrorReported advanced_protection_usb_state_change_error_reported
+    extensions 1055; // NotificationAssistantEventReported notification_assistant_event_reported
+    extensions 1056; // NotificationAssistantDurationReceived notification_assistant_duration_received
+    extensions 1057; // WifiNetworkValidationReport wifi_network_validation_report
+    extensions 1058; // UnifiedTableEnabledReported unified_table_enabled_reported
+    extensions 1059; // ProdDebugEnabledReported prod_debug_enabled_reported
+    extensions 1060; // SettingsBiometricsOnboarding settings_biometrics_onboarding
+    extensions 1061; // FileAccessAttributesQueryReported file_access_attributes_query_reported
+    extensions 1062; // AdServicesMeasurementReportingOriginsPerEnrollmentCounted adservices_measurement_reporting_origins_per_enrollment_counted
+    extensions 1063; // AdServicesMeasurementReportingOriginsPerEnrllXDestCounted adservices_measurement_reporting_origins_per_enrll_x_dest_counted
+    extensions 1064; // BinderSpamReported binder_spam_reported
+    extensions 1065; // OwnedPhotosRevokedFromAppReported owned_photos_revoked_from_app_reported
+    extensions 1066; //  MediaMetadataExtractionReported media_metadata_extraction_reported
+    extensions 1067; // AutoclickEventReported autoclick_event_reported
+    extensions 1068; // AutoclickEnabledReported autoclick_enabled_reported
+    extensions 1069; // AutoclickSessionDurationReported autoclick_session_duration_reported
+    extensions 1070; // ChannelSoundingTypesSupported channel_sounding_types_supported
+    extensions 1071; // FrameworkPrintJob framework_print_job
+    extensions 1072; // FrameworkPrinterDiscovery framework_printer_discovery
+    extensions 1073; // FrameworkMainPrintUiLaunched framework_main_print_ui_launched
+    extensions 1074; // FrameworkAdvancedOptionsUiLaunched framework_advanced_ui_launched
+    extensions 1075; // BipsPrintJob bips_print_job
+    extensions 1076; // BipsDiscoveredPrinterCapabilities bips_discovered_printer_capabilities
+    extensions 1077; // BipsPrinterDiscovery bips_printer_discovery
+    extensions 1078; // BipsRequestPrinterCapabilitiesStatus bips_request_printer_capabilities_status
+    extensions 1079; // AutoclickSettingsStateReported autoclick_settings_state_reported
+    extensions 1080; // DevicePresenceChanged device_presence_changed
+    extensions 1081; // WearBleMigrationStateChanged wear_ble_migration_state_changed
+    extensions 1082; // AppMediaCodecUsageReported app_media_codec_usage_reported
+    extensions 1083; // AudioProxyConnectionStateChanged audio_proxy_connection_state_changed
+    extensions 1084; // ChannelSoundingRequesterSessionReported channel_sounding_requester_session_reported
+    extensions 1085; // RawBatteryGaugeStatsReported raw_battery_gauge_stats_reported
+    extensions 1086; // Reserved for b/397963390
+    extensions 1087; // DeviceLockKioskAppInstallationFailed device_lock_kiosk_app_installation_failed
+    extensions 1088; // ImplicitUriGrantEventReported implicit_uri_grant_event_reported
+    extensions 1089; // AppRestartOccurred app_restart_occurred
+    extensions 1090; // BinderCallsReported binder_calls_reported
+    extensions 1091; // DeviceLockFcmMessageReceived device_lock_fcm_message_received
+    extensions 1092; // StatusBarChipReported status_bar_chip_reported
+    extensions 1093; // DeviceLockProvisionStateEvent device_lock_provision_state_event
+    extensions 1094; // DeviceLockDeviceStateEvent device_lock_device_state_event
+    extensions 1095; // WearGestureSubscriptionChanged wear_gesture_subscription_changed
+    extensions 1096; // WearGestureReported wear_gesture_reported
+    extensions 1097; // WearGestureDetectionStateChanged wear_gesture_detection_state_changed
+    extensions 1098; // SqliteAppOpEventReported sqlite_app_op_event_reported
+    extensions 1099; // LskfAuthenticationAttempted lskf_authentication_attempted
+    extensions 1100; // PermissionOneTimeSessionEventReported permission_one_time_session_event_reported
+    extensions 1101; // PackageInstallerSessionReported package_installer_session_reported
+    extensions 1102; // CoreNetworkingCriticalBytesEventOccurred core_networking_critical_bytes_event_occurred
+    extensions 1103; // AggregatedAppOpAccessEventReported aggregated_app_op_access_event_reported
+    extensions 1104; // BluetoothPbapClientContactDownloadReported bluetooth_pbap_client_contact_download_reported
+    extensions 1105; // HealthConnectNotification health_connect_notification
+    extensions 1106; // AudioProxyMultichannelGroupJoined audio_proxy_multichannel_group_joined
+    extensions 1107; // AudioProxyMultichannelGroupDisbanded audio_proxy_multichannel_group_disbanded
+    extensions 1108; // AudioProxyMultichannelConnectionErrorReported audio_proxy_multichannel_connection_error_reported
+    extensions 1109; // AudioProxyCloudSettingsRpcRequested audio_proxy_cloud_settings_rpc_requested
+    extensions 1110; // AudioProxySpatialAudioConfigUpdated audio_proxy_spatial_audio_config_updated
+    extensions 1111; // AudioProxySetUpReported audio_proxy_set_up_reported
+    extensions 1112; // MediaProviderOpReported media_provider_op_reported
+    extensions 1113; // FuseOpReported fuse_op_reported
+    extensions 1114; // DeviceStorageStateReported device_storage_state_reported
+    extensions 1115; // DeviceStorageStatePerUidReported device_storage_state_per_uid_reported
+    extensions 1116; // PrivateSpaceAddButtonEvent private_space_add_button_event
+    extensions 1117; // PrivateSpaceMoveContentEvent private_space_move_content_event
+    extensions 1118; // AndroidGraphicsBitmapAllocationSnapshot android_graphics_bitmap_allocation_snapshot
     extensions 9999; // Atom9999 atom_9999
-
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10237
+    // Next: 10246
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1436,16 +1509,18 @@ message Atom {
         TrainInfo train_info = 10051 [(module) = "statsd"];
         TimeZoneDataInfo time_zone_data_info = 10052 [(module) = "framework"];
         ExternalStorageInfo external_storage_info = 10053 [(module) = "framework"];
-        GpuStatsGlobalInfo gpu_stats_global_info = 10054;
-        GpuStatsAppInfo gpu_stats_app_info = 10055;
+        GpuStatsGlobalInfo gpu_stats_global_info = 10054 [(module) = "gpustats"];
+        GpuStatsAppInfo gpu_stats_app_info = 10055 [(module) = "gpustats"];
         SystemIonHeapSize system_ion_heap_size = 10056 [deprecated = true, (module) = "framework"];
         AppsOnExternalStorageInfo apps_on_external_storage_info = 10057 [(module) = "framework"];
         FaceSettings face_settings = 10058 [(module) = "framework"];
         CoolingDevice cooling_device = 10059 [(module) = "framework"];
         AppOps app_ops = 10060 [(module) = "framework"];
         ProcessSystemIonHeapSize process_system_ion_heap_size = 10061 [(module) = "framework"];
-        SurfaceflingerStatsGlobalInfo surfaceflinger_stats_global_info = 10062;
-        SurfaceflingerStatsLayerInfo surfaceflinger_stats_layer_info = 10063;
+        SurfaceflingerStatsGlobalInfo surfaceflinger_stats_global_info =
+                10062 [(module) = "surfaceflinger"];
+        SurfaceflingerStatsLayerInfo surfaceflinger_stats_layer_info =
+                10063 [(module) = "surfaceflinger"];
         ProcessMemorySnapshot process_memory_snapshot = 10064 [(module) = "framework"];
         VmsClientStats vms_client_stats = 10065 [(module) = "car"];
         NotificationRemoteViews notification_remote_views = 10066 [(module) = "framework"];
@@ -1500,7 +1575,8 @@ message Atom {
         sysui.LauncherLayoutSnapshot launcher_layout_snapshot = 10108
             [(module) = "sysui"];
         GlobalHibernatedApps global_hibernated_apps = 10109 [(module) = "framework"];
-        input.InputEventLatencySketch input_event_latency_sketch = 10110 [(module) = "input"];
+        input.InputEventLatencySketch input_event_latency_sketch =
+            10110 [(module) = "input"];
         BatteryUsageStatsBeforeReset battery_usage_stats_before_reset =
             10111 [(module) = "framework"];
         BatteryUsageStatsSinceReset battery_usage_stats_since_reset =
@@ -1557,7 +1633,7 @@ message Atom {
         PresenceNotifyEvent presence_notify_event = 10144 [(module) = "telephony"];
         GbaEvent gba_event = 10145 [(module) = "telephony"];
         PerSimStatus per_sim_status = 10146 [(module) = "telephony"];
-        GpuWorkPerUid gpu_work_per_uid = 10147;
+        GpuWorkPerUid gpu_work_per_uid = 10147 [(module) = "gpustats"];
         PersistentUriPermissionsAmountPerPackage persistent_uri_permissions_amount_per_package =
             10148 [(module) = "framework"];
         SignedPartitionInfo signed_partition_info = 10149 [(module) = "framework"];
@@ -1649,18 +1725,27 @@ message Atom {
     // 10228 is reserved due to removing the old atom
     extensions 10229; // PressureStallInformation pressure_stall_information
     extensions 10230; // FrameworkWakelockInfo framework_wakelock_info
-    extensions 10231; // NotificationBundlePreferences notification_bundle_preferences
+    extensions 10231; // NotificationAdjustmentPreferences notification_adjustment_preferences
     extensions 10232; // ZramMmStatMmd zram_mm_stat_mmd
     extensions 10233; // ZramBdStatMmd zram_bd_stat_mmd
     extensions 10234; // WidgetMemoryStats
     extensions 10235; // TelecomEventStats telecom_event_stats
     extensions 10236; // AdvancedProtectionStateInfo advanced_protection_state_info
+    extensions 10237; // AdpfSupportInfo adpf_support_info
+    extensions 10238; // ThermalHeadroomListenerInfo thermal_headroom_listener_info
+    extensions 10239; // AndroidHardwareHealthStorage android_hardware_health_storage
+    extensions 10240; // ZramIoStatMmd zram_io_stat_mmd
+    extensions 10241; // Reserved for b/397963390
+    extensions 10242; // CallSequencingStats call_sequencing_stats
+    extensions 10243; // CallSequencingOperationStats call_sequencing_operation_stats
+    extensions 10244; // DeviceLockPotentialBypassSnapshot device_lock_potential_bypass_snapshot
+    extensions 10245; // BatteryLife battery_life
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
     // Field numbers 100,000 - 199,999 are reserved for non-AOSP (e.g. OEMs) to use.
     // Field numbers 200,000 and above are reserved for future use; do not use them at all.
-    reserved 54, 58, 83, 360 to 363, 492, 597, 801, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
+    reserved 54, 58, 83, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
 }
 
 /*
@@ -2136,6 +2221,8 @@ message WifiConnectionResultReported {
     optional int64 l2_connecting_duration_ms = 21;
     // L3 connecting time duration in millis
     optional int64 l3_connecting_duration_ms = 22;
+    // The disconnect reason of previous session
+    optional WifiDisconnectReported.FailureCode last_disconnect_reason = 23;
 }
 
 /**
@@ -2436,6 +2523,8 @@ message WifiSetupFailureCrashReported {
         P2P_FAILURE_HAL = 11;
         // Supplicant error on WifiP2pNative.setupInterface
         P2P_FAILURE_SUPPLICANT = 12;
+        // Subsystem Restart; a crash in the firmware/driver
+        SSR_CRASH = 13;
     }
     // Type of failure
     optional Type type= 1;
@@ -3283,13 +3372,29 @@ message ShutdownSequenceReported {
  *   system/core/bootstat/bootstat.cpp
  */
 message BootSequenceReported {
-    // Reason for bootloader boot. Eg. reboot. See bootstat.cpp for larger list
-    // Default: "<EMPTY>" if not available.
-    optional string bootloader_reason = 1;
+  // Reason for bootloader boot. Eg. reboot. See bootstat.cpp for larger list
+  // Default: "<EMPTY>" if not available.
+  optional string bootloader_reason = 1;
 
-    // Reason for system boot. Eg. bootloader, reboot,userrequested
-    // Default: "<EMPTY>" if not available.
-    optional string system_reason = 2;
+  // Deprecated. Use system_main_reason, system_sub_reason, and
+  // system_detail instead.
+  //
+  // Reason for system boot. Eg. bootloader,reboot,userrequested
+  // Format: <main_reason>,<sub_reason>,<detail>
+  // Default: "<EMPTY>" if not available.
+  optional string system_reason = 2 [deprecated = true];
+
+  // First part of the system reason. E.g. bootloader.
+  // Default: Empty string if not available.
+  optional string system_main_reason = 7;
+
+    // Second part of the system reason. E.g. reboot.
+    // Default: Empty string if not available.
+    optional string system_sub_reason = 8;
+
+    // Third part of the system reason. E.g. userrequested.
+    // Default: Empty string if not available.
+    optional string system_detail = 9;
 
     // End of boot time in ms from unix epoch using system wall clock.
     optional int64 end_time_millis = 3;
@@ -5060,6 +5165,10 @@ message StyleUIChanged {
     optional string shortcut = 30;
     optional string shortcut_slot_id = 31;
     optional int32 lock_effect_id_hash = 32;
+    optional int32 clock_seed_color = 33;
+    optional android.stats.style.CustomizationPickerSrceen customization_picker_screen = 34;
+    optional android.stats.style.AppIconStyle app_icon_style = 35;
+    optional bool use_clock_customization = 36;
 }
 
 /**
@@ -5623,6 +5732,10 @@ message AppStartOccurred {
         NOTIFICATION = 2;
         LOCKSCREEN = 3;
         RECENTS_ANIMATION = 4;
+        DESKTOP_ANIMATION = 5;
+        QSS = 6;
+        TILE = 7;
+        COMPLICATION = 8;
     }
     // The type of the startup source.
     optional SourceType source_type = 16;
@@ -6414,6 +6527,9 @@ message NotificationReported {
     // Whether the notification was promoted and whether it was promotable.
     optional bool is_promoted_ongoing = 30;
     optional bool has_promotable_characteristics = 31;
+
+    // Whether the notification was summarized.
+    optional bool has_summary = 32;
 }
 
 /**
@@ -9396,7 +9512,12 @@ message PackageNotificationPreferences {
     // Which types of bundles (groupings by category) are allowed for this package. Bundle types are
     // a limited set, so this repeated field will never be larger than the total number of bundle
     // types.
-    repeated android.stats.notification.BundleTypes allowed_bundle_types = 8;
+    // DEPRECATED: bundles did not launch with app-specific bundle type permissions, so whether
+    // the adjustment is denied overall is stored instead in denied_adjustments.
+    repeated android.stats.notification.BundleTypes allowed_bundle_types = 8 [deprecated = true];
+    // A list of the types of adjustments (such as notification classification or summarization)
+    // that the user has disabled for this specific package.
+    repeated android.stats.notification.AdjustmentKey denied_adjustments = 9;
 }
 
 /**
@@ -10332,7 +10453,35 @@ message NetworkDnsEventReported {
 
     // Additional pass-through fields opaque to statsd.
     // The DNS resolver Mainline module can add new fields here without requiring an OS update.
-    optional android.stats.dnsresolver.DnsQueryEvents dns_query_events = 8 [(log_mode) = MODE_BYTES];
+    message DnsQueryEvents {
+        message DnsQueryEvent {
+            optional android.stats.dnsresolver.NsRcode rcode = 1;
+
+            optional android.stats.dnsresolver.NsType type = 2;
+
+            optional android.stats.dnsresolver.CacheStatus cache_hit = 3;
+
+            optional android.stats.dnsresolver.IpVersion ip_version = 4;
+
+            optional android.stats.dnsresolver.Protocol protocol = 5;
+
+            // Number of DNS query retry times
+            optional int32 retry_times = 6;
+
+            // Ordinal number of name server.
+            optional int32 dns_server_index = 7;
+
+            // Used only by TCP and DOT. True for new connections.
+            optional bool connected = 8;
+
+            optional int32 latency_micros = 9;
+
+            optional android.stats.dnsresolver.LinuxErrno linux_errno = 10;
+        }
+
+        repeated DnsQueryEvent dns_query_event = 1;
+    }
+    optional DnsQueryEvents dns_query_events = 8 [(log_mode) = MODE_BYTES];
 
     // The sample rate of DNS stats (to statsd) is 1/sampling_rate_denom.
     optional int32 sampling_rate_denom = 9;
@@ -10352,7 +10501,19 @@ message NetworkDnsServerSupportReported {
     optional android.stats.dnsresolver.PrivateDnsModes private_dns_modes = 2;
 
     // Stores the state of all DNS servers for this network
-    optional android.stats.dnsresolver.Servers servers = 3 [(log_mode) = MODE_BYTES];
+    message Servers {
+        message Server {
+            optional android.stats.dnsresolver.Protocol protocol = 1;
+
+            // The order of the dns server in the network
+            optional int32 index = 2;
+
+            // The validation status of the DNS server in the network
+            optional bool validated = 3;
+        }
+        repeated Server server = 1;
+    }
+    optional Servers servers = 3 [(log_mode) = MODE_BYTES];
 }
 
 /**
@@ -13585,7 +13746,7 @@ message RebootEscrowRebootReported {
 /**
  * Logs stats for AppSearch function calls
  *
- * Next tag: 13
+ * Next tag: 14
  */
 message AppSearchCallStatsReported {
     // The sampling interval for this specific type of stats
@@ -13633,12 +13794,15 @@ message AppSearchCallStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 12;
+
+    // The wall-clock timestamp in milliseconds since the previous request.
+    optional int64 time_since_previous_request_millis = 13;
 }
 
 /**
  * Logs detailed stats for putting a single document in AppSearch
  *
- * Next tag: 17
+ * Next tag: 19
  */
 message AppSearchPutDocumentStatsReported {
     // The sampling interval for this specific type of stats
@@ -13696,12 +13860,19 @@ message AppSearchPutDocumentStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 16;
+
+    // Time used to index all metadata terms in the document, which can only be added by
+    // PropertyExistenceIndexingHandler currently.
+    optional int32 metadata_term_index_latency_millis = 17;
+
+    // Time used to index all embeddings in the document.
+    optional int32 embedding_index_latency_millis = 18;
 }
 
 /**
  * Logs detailed stats for AppSearch Initialize
  *
- * Next tag: 22
+ * Next tag: 28
  */
 message AppSearchInitializeStatsReported {
     // The sampling interval for this specific type of stats
@@ -13778,12 +13949,30 @@ message AppSearchInitializeStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 21;
+
+    //Number of consecutive initialization failures that immediately preceded this initialization.
+    optional int32  native_num_previous_init_failures = 22;
+
+    // Restoration cause of integer index.
+    optional int32  native_integer_index_restoration_cause = 23;
+
+    // Restoration cause of qualified id join index.
+    optional int32  native_qualified_id_join_index_restoration_cause = 24;
+
+    // Restoration cause of embedding index.
+    optional int32  native_embedding_index_restoration_cause = 25;
+
+    // ICU data initialization status code
+    optional int32  native_initialize_icu_data_status_code = 26;
+
+    // Number of documents that failed to be reindexed during index restoration.
+    optional int32  native_num_failed_reindexed_documents = 27;
 }
 
 /**
  * Logs detailed stats for querying in AppSearch
  *
- * Next tag: 35
+ * Next tag: 61
  */
 message AppSearchQueryStatsReported {
     // The sampling interval for this specific type of stats
@@ -13824,16 +14013,16 @@ message AppSearchQueryStatsReported {
     // Overall time used for the native function call.
     optional int32 native_latency_millis = 10;
 
-    // Number of terms in the query string.
+    // Number of terms in the query string of parent_search_stats
     optional int32 native_num_terms = 11;
 
-    // Length of the query string.
+    // Length of the query string of parent_search_stats
     optional int32 native_query_length = 12;
 
-    // Number of namespaces filtered.
+    // Number of namespaces filtered of parent_search_stats
     optional int32 native_num_namespaces_filtered = 13;
 
-    // Number of schema types filtered.
+    // Number of schema types filtered of parent_search_stats
     optional int32 native_num_schema_types_filtered = 14;
 
     // The requested number of results in one page.
@@ -13847,18 +14036,18 @@ message AppSearchQueryStatsReported {
     // may be skipped.
     optional bool native_is_first_page = 17;
 
-    // Time used to parse the query, including 2 parts: tokenizing and
+    // Time used to parse the query of parent_search_stats, including 2 parts: tokenizing and
     // transforming tokens into an iterator tree.
     optional int32 native_parse_query_latency_millis = 18;
 
-    // Strategy of scoring and ranking.
+    // Strategy of scoring and ranking of parent_search_stats
     // Needs to be sync with RankingStrategy.Code in google3/third_party/icing/proto/scoring.proto
     optional int32 native_ranking_strategy = 19;
 
-    // Number of documents scored.
+    // Number of documents scored of parent_search_stats
     optional int32 native_num_documents_scored = 20;
 
-    // Time used to score the raw results.
+    // Time used to score the raw results of parent_search_stats.
     optional int32 native_scoring_latency_millis = 21;
 
     // Time used to rank the scored results.
@@ -13905,12 +14094,92 @@ message AppSearchQueryStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 34;
+
+    // Whether it contains numeric query or not.
+    optional bool parent_is_numeric_query = 35;
+
+    // Number of hits fetched by lite index before applying any filters.
+    optional int32 parent_num_fetched_hits_lite_index = 36;
+
+    // Number of hits fetched by main index before applying any filters.
+    optional int32 parent_num_fetched_hits_main_index = 37;
+
+    // Number of hits fetched by integer index before applying any filters.
+    optional int32 parent_num_fetched_hits_integer_index = 38;
+
+    // Time used in Lexer to extract lexer tokens from the query.
+    optional int32 parent_query_processor_lexer_extract_token_latency_ms = 39;
+
+    // Time used in Parser to consume lexer tokens extracted from the query.
+    optional int32 parent_query_processor_parser_consume_query_latency_ms = 40;
+
+    // Time used in QueryVisitor to visit and build (nested) DocHitInfoIterator.
+    optional int32 parent_query_processor_query_visitor_latency_ms = 41;
+
+    // The UTF-8 length of the query string
+    optional int32 child_query_length = 42;
+
+    // Number of terms in the query string.
+    optional int32 child_num_terms = 43;
+
+    // Number of namespaces filtered.
+    optional int32 child_num_namespaces_filtered = 44;
+
+    // Number of schema types filtered.
+    optional int32 child_num_schema_types_filtered = 45;
+
+    // Strategy of scoring and ranking.
+    optional int32 child_ranking_strategy = 46;
+
+    // Number of documents scored.
+    optional int32 child_num_documents_scored = 47;
+
+    // Time used to parse the query, including 2 parts: tokenizing and transforming tokens into an
+    // iterator tree.
+    optional int32 child_parse_query_latency_ms = 48;
+
+    // Time used to score the raw results.
+    optional int32 child_scoring_latency_ms = 49;
+
+    // Whether it contains numeric query or not.
+    optional bool child_is_numeric_query = 50;
+
+    // Number of hits fetched by lite index before applying any filters.
+    optional int32 child_num_fetched_hits_lite_index = 51;
+
+    // Number of hits fetched by main index before applying any filters.
+    optional int32 child_num_fetched_hits_main_index = 52;
+
+    // Number of hits fetched by integer index before applying any filters.
+    optional int32 child_num_fetched_hits_integer_index = 53;
+
+    // Time used in Lexer to extract lexer tokens from the query.
+    optional int32 child_query_processor_lexer_extract_token_latency_ms = 54;
+
+    // Time used in Parser to consume lexer tokens extracted from the query.
+    optional int32 child_query_processor_parser_consume_query_latency_ms = 55;
+
+    // Time used in QueryVisitor to visit and build (nested) DocHitInfoIterator.
+    optional int32 child_query_processor_query_visitor_latency_ms = 56;
+
+    // Byte size of the lite index hit buffer
+    optional int64 lite_index_hit_buffer_byte_size = 57;
+
+    // Byte size of the unsorted tail of the lite index hit buffer.
+    optional int64 lite_index_hit_buffer_unsorted_byte_size = 58;
+
+    // The type of the input page token.
+    optional int32 page_token_type = 59;
+
+    // Number of result states being force-evicted from ResultStateManager due to
+    // budget limit. This doesn't include expired or invalidated states.
+    optional int32 num_result_states_evicted = 60;
 }
 
 /**
  * Logs detailed stats for remove in AppSearch
  *
- * Next tag: 10
+ * Next tag: 17
  */
 message AppSearchRemoveStatsReported {
     // The sampling interval for this specific type of stats
@@ -13950,6 +14219,25 @@ message AppSearchRemoveStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 10;
+
+    // The UTF-8 length of the query string
+    optional int32 query_length = 11;
+
+    // Number of terms in the query string.
+    optional int32 num_terms = 12;
+
+    // Number of namespaces filtered.
+    optional int32 num_namespaces_filtered = 13;
+
+    // Number of schema types filtered.
+    optional int32 num_schema_types_filtered = 14;
+
+    // Time used to parse the query, including 2 parts: tokenizing and
+    // transforming tokens into an iterator tree.
+    optional int32 parse_query_latency_ms = 15;
+
+    // Time used to delete each document.
+    optional int32 document_removal_latency_ms = 16;
 }
 
 /**
@@ -13958,7 +14246,7 @@ message AppSearchRemoveStatsReported {
  * stats pushed from:
  *   frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/AppSearchManagerService.java
  *
- * Next tag: 15
+ * Next tag: 18
  */
 message AppSearchOptimizeStatsReported {
     // The sampling interval for this specific type of stats
@@ -14009,6 +14297,15 @@ message AppSearchOptimizeStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 14;
+
+    // The mode of index restoration if there is any.
+    optional int32 index_restoration_mode = 15;
+
+    // Number of namespaces before the optimization.
+    optional int32 num_original_namespaces = 16;
+
+    //Number of namespaces deleted.
+    optional int32 num_deleted_namespaces = 17;
 }
 
 // Reports information in external/icing/proto/icing/proto/storage.proto#DocumentStorageInfoProto
@@ -15672,6 +15969,7 @@ message AppFreezeChanged {
         UFR_COMPONENT_DISABLED = 29;
         UFR_OOM_ADJ_FOLLOW_UP = 30;
         UFR_OOM_ADJ_RECONFIGURATION = 31;
+        UFR_OOM_ADJ_REASON_SERVICE_BINDER_CALL = 32;
     }
 
     optional UnfreezeReason unfreeze_reason_v2 = 6;
@@ -15964,7 +16262,7 @@ message CellularDataServiceSwitch {
     // Number of switches from rat_from to rat_to.
     optional int32 switch_count = 6;
 
-    // // Whether the subscription is an opportunistic (can change CBRS network when available).
+    // Whether the subscription is an opportunistic (can change CBRS network when available).
     optional bool is_opportunistic = 7;
 }
 
@@ -16153,6 +16451,9 @@ message IncomingSms {
 
     // Whether the message was received over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 19;
+
+    // The length of PDU in bytes
+    optional int32 pdu_length = 20;
 }
 
 /**
@@ -16245,6 +16546,16 @@ message OutgoingSms {
 
     // Whether the message was sent over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 22;
+
+    // The length of PDU in bytes
+    optional int32 pdu_length = 23;
+
+    // The package name of the application sending the sms.
+    // Populated only for sms sent over non-terrestrial networks, empty otherwise.
+    optional string calling_package_name = 24;
+
+    // The application uid.
+    optional int32 app_uid = 25[(is_uid) = true];
 }
 
 /**
@@ -17028,6 +17339,8 @@ message UserLifecycleJourneyReported {
         GRANT_ADMIN = 7; // An admin grant journey
         REVOKE_ADMIN = 8; // An admin revocation journey
         USER_LIFECYCLE = 9; // User journey from creation to deletion
+        DEMOTE_MAIN_USER = 10; // Main user was demoted
+        PROMOTE_MAIN_USER = 11; // An admin user was promoted to main user.
     }
     optional Journey journey = 2;
     // Which user the journey is originating from - could be -1 for certain phases (eg USER_CREATE)
@@ -17340,6 +17653,7 @@ message AudioPowerUsageDataReported {
      * and bluetooth devices.
      */
     enum AudioDevice {
+        UNKNOWN_DEVICE          = 0x0;
         OUTPUT_EARPIECE         = 0x1; // handset
         OUTPUT_SPEAKER          = 0x2; // dual speaker
         OUTPUT_WIRED_HEADSET    = 0x4; // 3.5mm headset
@@ -17391,6 +17705,25 @@ message AudioPowerUsageDataReported {
 
     // Maximum volume (0 ... 1.0)
     optional float maximum_volume = 8;
+
+    // Audio device used based on system/media/audio/include/system/audio-base-utils.h
+    optional int32 device = 9;
+
+    // Audio Stream Type used as defined in audio_stream_type_t
+    // from system/media/audio/include/system/audio-hal-enums.h.
+    optional int32 stream_type = 10;
+
+    // Audio Source used as defined in audio_source_t
+    // from system/media/audio/include/system/audio-hal-enums.h.
+    optional int32 source = 11;
+
+    // Audio Usage used as defined in audio_usage_t
+    // from system/media/audio/include/system/audio-hal-enums.h.
+    optional int32 usage = 12;
+
+    // Content Type used as defined in audio_content_type_t
+    // from system/media/audio/include/system/audio-hal-enums.h.
+    optional int32 content_type = 13;
 }
 
 /**
@@ -22983,6 +23316,9 @@ message CdmAssociationAction {
 
     // Name of the CDM Association Request profiles.
     optional DeviceProfile device_profile = 2;
+
+    // The uid of package that created the association.
+    optional int32 package_uid = 3 [(is_uid) = true];
 }
 
 /**
@@ -23512,6 +23848,9 @@ message IncomingMms {
 
     // Whether the MMS was received over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 14;
+
+    // The length of PDU in bytes
+    optional int32 pdu_length = 15;
 }
 
 /**
@@ -23571,6 +23910,16 @@ message OutgoingMms {
 
     // Whether the MMS was sent over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 15;
+
+    // The length of PDU in bytes
+    optional int32 pdu_length = 16;
+
+    // The package name of the application sending the MMS.
+    // Populated only for MMS sent over non-terrestrial networks, empty otherwise.
+    optional string calling_package_name = 17;
+
+    // The application uid.
+    optional int32 app_uid = 18 [(is_uid) = true];
 }
 
 message PrivacySignalNotificationInteraction {
@@ -24183,8 +24532,22 @@ message ConnectivityStateSample {
 
     // Full list of network details (slice by transport / meteredness / internet+validated)
     optional NetworkList networks = 4 [(android.os.statsd.log_mode) = MODE_BYTES];
+
+    // Information for satellite access.
+    optional SatelliteAccessInfo satellite_access_info = 5
+    [(android.os.statsd.log_mode) = MODE_BYTES];
 }
 
+/**
+ * Pulls information for satellite access.
+ *
+ * Pulled from:
+ *   packages/modules/Connectivity/service/src/com/android/server/ConnectivityService.java
+ */
+message SatelliteAccessInfo {
+    // Number of satellite network opt-in uids on the device.
+    optional int32 optin_uid_count = 1;
+}
 
 /**
  * Pulls information for network selection rematch info.
@@ -24199,27 +24562,50 @@ message NetworkSelectionRematchReasonsInfo {
 }
 
 /**
- * Logs rematch information for the default network
+ * Logs rematch event for the default network
  *
  * Logs from:
  *   packages/modules/Connectivity/service/src/com/android/server/ConnectivityService.java
  */
-message DefaultNetworkRematchInfo {
+message DefaultNetworkRematch {
     // The session id comes from each reboot, this is used to correlate the statistics of the
     // networkselect on the same boot
     optional int64 session_id = 1;
 
+    // The reason of network rematch
+    optional android.stats.connectivity.RematchReason rematch_reason = 2;
+
+    optional DefaultNetworkRematchInfoList default_network_rematch_info_list = 3
+    [(android.os.statsd.log_mode) = MODE_BYTES];
+}
+
+message DefaultNetworkRematchInfoList {
+    repeated DefaultNetworkRematchInfo default_network_rematch_info = 1;
+}
+
+message DefaultNetworkRematchInfo {
     // The information of old device default network
-    optional NetworkDescription old_network = 2 [(android.os.statsd.log_mode) = MODE_BYTES];
+    optional NetworkDescription old_network = 1 [(android.os.statsd.log_mode) = MODE_BYTES];
 
     // The information of new device default network
-    optional NetworkDescription new_network = 3 [(android.os.statsd.log_mode) = MODE_BYTES];
-
-    // The reason of network rematch
-    optional android.stats.connectivity.RematchReason rematch_reason = 4;
+    optional NetworkDescription new_network = 2 [(android.os.statsd.log_mode) = MODE_BYTES];
 
     // The time duration the device kept the old network as the default in seconds
-    optional int32 time_duration_on_old_network_sec = 5;
+    optional int32 time_duration_on_old_network_sec = 3;
+
+    // Uid ranges which applied to this event.
+    optional UidRanges uid_ranges = 4 [(android.os.statsd.log_mode) = MODE_BYTES];
+}
+
+message UidRanges {
+    repeated UidRange uid_range = 1;
+}
+
+// Represents a range of UIDs.
+// The range is inclusive, denoted as [begin, end].
+message UidRange {
+    optional int32 begin = 1 [(is_uid) = true];
+    optional int32 end = 2 [(is_uid) = true];
 }
 
 /**

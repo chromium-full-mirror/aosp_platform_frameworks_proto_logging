@@ -2253,6 +2253,224 @@ enum Action {
     // OPEN: SUW Welcome Screen > Set up using another device
     // CATEGORY: SETTINGS
     ACTION_RESTORE_SIMPLE_VIEW_RESULT_IN_SUW = 2040;
+
+    // ACTION: Settings > Sound & vibration > Notification Volume
+    // CATEGORY: SETTINGS
+    ACTION_NOTIFICATION_VOLUME = 2041;
+
+    // ACTION: Settings > Sound & vibration > Alarm Volume
+    // CATEGORY: SETTINGS
+    ACTION_ALARM_VOLUME = 2042;
+
+    // ACTION: Settings > Sound & vibration > Dial pad tones
+    // CATEGORY: SETTINGS
+    ACTION_DIAL_PAD_TONE = 2043;
+
+    // ACTION: Settings > Sound & vibration > Screen locking sound
+    // CATEGORY: SETTINGS
+    ACTION_SCREEN_LOCKING_SOUND = 2044;
+
+    // ACTION: Settings > Sound & vibration > Charging sounds and vibration
+    // CATEGORY: SETTINGS
+    ACTION_CHARGING_SOUND = 2045;
+
+    // ACTION: Settings > Sound & vibration > Tap & click sounds
+    // CATEGORY: SETTINGS
+    ACTION_TOUCH_SOUND = 2046;
+
+    // ACTION: Settings > System > Gestures > Double press power button
+    // CATEGORY: SETTINGS
+    ACTION_DOUBLE_TAP_POWER_ENABLED = 2047;
+
+    // ACTION: Settings > System > Gestures > Double press power button
+    //                                      > Choose actions
+    // CATEGORY: SETTINGS
+    ACTION_DOUBLE_TAP_POWER_BUTTON_BEHAVIOR = 2048;
+
+    // Action: Settings > Connected devices > Pair new device > pair when audio sharing
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SETTINGS_BLUETOOTH_PAIR_IN_AUDIO_SHARING = 2049;
+
+    // Action: Settings > Connected devices > Pair new device > pair blocked when audio sharing
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SETTINGS_BLUETOOTH_PAIR_BLOCKED_IN_AUDIO_SHARING = 2050;
+
+    // Action: Add source to device to share audio
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_AUDIO_SHARING_ADD_SOURCE = 2051;
+
+    // Action: Remove source from device to leave audio sharing
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_AUDIO_SHARING_REMOVE_SOURCE = 2052;
+
+    // Action: Audio sharing supported device connected > Show notification to add source
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SHOW_ADD_SOURCE_NOTIFICATION = 2053;
+
+    // Action: Click cancel button on add source notification
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_CANCEL_ADD_SOURCE_NOTIFICATION = 2054;
+
+    // ACTION: Settings > Battery > Battery banner
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_BATTERY_ANOMALY_TIP_SHOW = 2055;
+
+    // ACTION: Settings > Battery > Battery banner
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_BATTERY_ANOMALY_TIP_DISMISS = 2056;
+
+    // ACTION: Settings > Battery > Battery banner
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_BATTERY_ANOMALY_TIP_VIEW_SETTINGS = 2057;
+
+    // ACTION: Settings > Battery > Battery banner
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_BATTERY_ANOMALY_TIP_UPDATE_OPTIMIZATION_MODE = 2058;
+
+    // ACTION: Settings > Request ignore battery optimization dialog
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZE_FAIL_SHOW = 2059;
+
+    // ACTION: Settings > Request ignore battery optimization dialog
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZE_SHOW = 2060;
+
+    // ACTION: Settings > Request ignore battery optimization dialog
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZE_ALLOW = 2061;
+
+    // ACTION: Settings > Request ignore battery optimization dialog
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZE_DENY = 2062;
+
+    // ACTION: Settings > Request ignore battery optimization dialog
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZE_DISMISS = 2063;
+
+    // ACTION: Settings > Parental controls > Manage your PIN option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_MANAGE_PIN = 2064;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Update recovery option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_UPDATE_RECOVERY = 2065;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Verify recovery option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_VERIFY_RECOVERY = 2066;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Add recovery option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_ADD_RECOVERY = 2067;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Forgot PIN option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_FORGOT_PIN = 2068;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Change PIN option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_CHANGE_PIN = 2069;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Delete PIN option
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_DELETE_PIN = 2070;
+
+    // ACTION: Settings > Sound & vibration > Docking sounds
+    // CATEGORY: SETTINGS
+    ACTION_DOCKING_SOUND = 2071;
+
+    // ACTION: Settings > Parental controls > Web content filters
+    //                                      > Allow all sites
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_ALLOW_ALL_SITES = 2072;
+
+    // ACTION: Settings > Parental controls > Web content filters
+    //                                      > Block explicit sites
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_BLOCK_EXPLICIT_SITES = 2073;
+
+    // ACTION: Settings > Parental controls > Web content filters
+    //                                      > Search results filter off
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_SEARCH_FILTER_OFF = 2074;
+
+    // ACTION: Settings > Parental controls > Web content filters
+    //                                      > Search results filter on
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_SEARCH_FILTER_ON = 2075;
+
+    // ACTION: Settings > Connected devices
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_OPEN_SETTINGS_CONNECTED_DEVICES = 2076;
+
+    // ACTION: Settings > Connected devices > Device details
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_OPEN_SETTINGS_DEVICE_DETAILS = 2077;
+
+    // Action: Settings > Connected devices > Connection preferences > Audio sharing > Audio stream
+    //         > Join a present source succeeded
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_AUDIO_STREAM_JOIN_PRESENT_SUCCEED = 2078;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Change PIN (or other options)
+    //                                      > on confirm current PIN screen
+    //                                      > click "more options/forgot PIN"
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_FORGOT_PIN_DURING_PIN_INVOCATION = 2079;
+
+    // ACTION: Settings > Parental controls > Manage your PIN
+    //                                      > Forgot PIN
+    //                                      > reset PIN succeeded
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_PIN_RESET_SUCCEED = 2080;
+
+    // ACTION: Settings > Parental controls > Supervision main toggle off
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_MAIN_TOGGLE_OFF = 2081;
+
+    // ACTION: Settings > Parental controls > Supervision main toggle on
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_MAIN_TOGGLE_ON = 2082;
 }
 
 /**
@@ -5136,12 +5354,12 @@ enum PageId {
     // OS: V
     DIALOG_START_AUDIO_SHARING = 2049;
 
-    // Open: Settings > Connected devices > Stop audio sharing dialog
+    // Open: Settings > Dialog to stop audio sharing
     // CATEGORY: SETTINGS
     // OS: V
     DIALOG_STOP_AUDIO_SHARING = 2050;
 
-    // Open: Settings > Connected devices > Change device dialog in audio sharing
+    // Open: Settings > Dialog to change device in audio sharing
     // CATEGORY: SETTINGS
     // OS: V
     DIALOG_AUDIO_SHARING_SWITCH_DEVICE = 2051;
@@ -5320,9 +5538,7 @@ enum PageId {
     // OS: V
     DIALOG_AUDIO_SHARING_CONFIRMATION = 2085;
 
-    // OPEN: Settings > Connected devices or
-    //       Settings > Connected devices > Connection preferences > Audio sharing > Toggle on
-    //       > Add device to audio sharing dialog
+    // OPEN: Settings > Dialog to add device to audio sharing
     // CATEGORY: SETTINGS
     // OS: V
     DIALOG_AUDIO_SHARING_ADD_DEVICE = 2086;
@@ -5557,7 +5773,7 @@ enum PageId {
     // DEPRECATED: This was added as page id by mistake, moved to Action.ACTION_WIFI_HOTSPOT
     ACTION_WIFI_HOTSPOT_TOGGLE = 2138 [deprecated = true];
 
-    // Settings -> Supervision
+    // Settings -> Parental controls
     // CATEGORY: SETTINGS
     SUPERVISION_DASHBOARD = 2139;
 
@@ -5656,7 +5872,86 @@ enum PageId {
 
     // OPEN: Settings > Connected devices
     // CATEGORY: SETTINGS
-    SETTINGS_CONNECTED_DEVICES_ENTRYPOINT = 2159;
+    SETTINGS_CONNECTED_DEVICES_ENTRYPOINT = 2159 [deprecated = true];
+
+    // OPEN: Settings -> Accessibility -> Accessibility Scanner
+    // CATEGORY: SETTINGS
+    ACCESSIBILITY_SCANNER = 2160;
+
+    // OPEN: Settings -> Accessibility -> Action Blocks
+    // CATEGORY: SETTINGS
+    ACTION_BLOCKS = 2161;
+
+    // OPEN: Settings -> Accessibility -> Magnifier
+    // CATEGORY: SETTINGS
+    MAGNIFIER = 2162;
+
+    // OPEN: Settings -> Accessibility -> Project Relate
+    // CATEGORY: SETTINGS
+    PROJECT_RELATE = 2163;
+
+    // The dialog will show when turning on Settings > Accessibility > Hearing devices > HAC
+    // CATEGORY: SETTINGS
+    DIALOG_HAC_DISCLAIMER = 2164;
+
+    // Open: Settings > Connected devices > Pair new device
+    //                > Pair an incompatible device for audio sharing
+    // CATEGORY: SETTINGS
+    // OS: V
+    DIALOG_AUDIO_SHARING_INCOMPATIBLE_DEVICE = 2165;
+
+    // Open: Settings > Connected devices > Connection preferences > Audio sharing > Start failed
+    // CATEGORY: SETTINGS
+    // OS: V
+    DIALOG_AUDIO_SHARING_START_WITH_ERROR = 2166;
+
+    // Open: Settings > Connected devices > Connection preferences > Audio sharing >
+    //                > Dialog to indicate starting sharing is in progress
+    // CATEGORY: SETTINGS
+    // OS: V
+    DIALOG_AUDIO_SHARING_IN_PROGRESS = 2167;
+
+    // Open: Settings > Connected devices > Connection preferences > Audio sharing > Toggle on
+    //                > Main dialog to add device to audio sharing when toggle on
+    // CATEGORY: SETTINGS
+    // OS: V
+    DIALOG_AUDIO_SHARING_MAIN = 2168;
+
+    // Open: Settings > Handle device connected during audio sharing
+    // CATEGORY: SETTINGS
+    // OS: V
+    AUDIO_SHARING_JOIN_HANDLER = 2169;
+
+    // ACTION: show dialog to request Ignore battery optimize (action intent android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+    // CATEGORY: SETTINGS
+    // OS: V
+    DIALOG_REQUEST_IGNORE_BATTERY_OPTIMIZE = 2170;
+
+    // Settings > Parental controls > Manage your PIN
+    // CATEGORY: SETTINGS
+    SUPERVISION_MANAGE_PIN_SCREEN = 2171;
+
+    // Open: Settings > System > About phone > EID
+    // CATEGORY: SETTINGS
+    // OS: B
+    DIALOG_EID_INFO = 2172;
+
+    // OPEN: Settings > Battery > Adaptive battery
+    // CATEGORY: SETTINGS
+    // OS: B
+    FUELGAUGE_ADAPTIVE_BATTERY = 2173;
+
+    // Settings > Parental controls > Web content filters
+    // CATEGORY: SETTINGS
+    SUPERVISION_WEB_CONTENT_FILTERS = 2174;
+
+    // OPEN: Settings > Display > HDR brightness
+    // CATEGORY: SETTINGS
+    HDR_BRIGHTNESS_SETTINGS = 2175;
+
+    // OPEN: Settings > Display > Always-on displays
+    // CATEGORY: SETTINGS
+    AMBIENT_DISPLAY_ALWAYS_ON = 2176;
 }
 
 // Battery Saver schedule types.
@@ -5731,4 +6026,61 @@ enum ExtApiResultType {
     RESULT_FAILURE_DISABLED = 9;
     RESULT_FAILURE_RESTRICTED = 10;
     RESULT_FAILURE_REQUIRE_USER_CONSENT = 11;
+}
+
+// The biometrics modality
+enum Modality {
+    MODALITY_UNKNOWN = 0;
+    MODALITY_FINGERPRINT = 1;
+    MODALITY_FACE = 2;
+}
+
+// The source that trigger the biometrics onboarding flow
+enum FromSource {
+    FROM_UNKNOWN = 0;
+    FROM_SUW = 1;
+    FROM_SETTINGS = 2;
+    FROM_SAFETY_ISSUE = 3;
+    FROM_FRR_NOTIFICATION = 4;
+}
+
+// The result code of the onboarding flow
+enum OnboardingResult {
+    RESULT_UNKNOWN = 0;
+    RESULT_COMPLETED = 1;
+    RESULT_SKIP = 2;
+    RESULT_TIMEOUT = 3;
+    RESULT_CANCEL = 4;
+}
+
+// Screens during the biometric onboarding flow
+enum OnboardingScreen {
+    SCREEN_UNKNOWN = 0;
+    SCREEN_INTRO = 1;
+    SCREEN_EDUCATION = 2;
+    SCREEN_ENROLLING = 3;
+    SCREEN_CONFIRMATION = 4;
+    SCREEN_CAPYBARA_EDUCATION = 5;
+    SCREEN_CAPYBARA_SCANNER = 6;
+}
+
+// Actions during the biometrics onboarding flow
+enum OnboardingAction {
+    ACTION_ONBOARDING_UNKNOWN = 0;
+    ACTION_NEXT = 1;
+    ACTION_SKIP = 2;
+    ACTION_CANCEL = 3;
+    ACTION_ADD_ANOTHER_FINGERPRINT = 4;
+    ACTION_SETUP_CAPYBARA = 5;
+    ACTION_CAPYBARA_SCAN = 6;
+    ACTION_CAPYBARA_NO_SCAN = 7;
+    ACTION_SETUP_FOR_FACE_A11Y = 8;
+    ACTION_FACE_A11Y_ON = 9;
+    ACTION_FACE_A11Y_OFF = 10;
+    ACTION_FACE_GAZE_ON = 11;
+    ACTION_FACE_GAZE_OFF = 12;
+    ACTION_FACE_SKIP_LOCK_SCREEN_ON = 13;
+    ACTION_FACE_SKIP_LOCK_SCREEN_OFF = 14;
+    ACTION_FACE_ENROLL_TRY_AGAIN = 15;
+    ACTION_FACE_TRY_FAST_ENROLL = 16;
 }

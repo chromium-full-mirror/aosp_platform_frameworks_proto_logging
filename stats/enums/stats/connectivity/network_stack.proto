@@ -18,7 +18,6 @@ syntax = "proto2";
 
 package android.stats.connectivity;
 option java_multiple_files = true;
-option java_outer_classname = "NetworkStackProto";
 
 enum Ipv6ProvisioningMode {
     IPV6_PROV_MODE_UNKNOWN = 0;
@@ -195,6 +194,7 @@ enum NetworkQuirkEvent {
     QE_APF_GENERATE_FILTER_EXCEPTION = 4;
     QE_DHCP6_HEURISTIC_TRIGGERED = 5;
     QE_DHCP6_PD_PROVISIONED = 6;
+    QE_DHCP6_PFLAG_TRIGGERED = 7;
 }
 
 enum IpType {
@@ -313,9 +313,11 @@ enum CounterName {
    CN_DROPPED_IPV6_MLD_V1_GENERAL_QUERY_REPLIED = 64;
    CN_DROPPED_IPV6_MLD_V2_GENERAL_QUERY_REPLIED = 65;
    CN_DROPPED_MDNS_REPLIED = 66;
-}
-
-message NetworkStackEventData {
-
+   CN_PASSED_ALLOCATE_FAILURE = 67;
+   CN_PASSED_TRANSMIT_FAILURE = 68;
+   CN_CORRUPT_DNS_PACKET = 69;
+   CN_EXCEPTIONS = 70;
+   CN_PASSED_RA = 71;
+   CN_DROPPED_NON_UNICAST_TDLS = 72;
 }
 

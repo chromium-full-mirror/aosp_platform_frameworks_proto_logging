@@ -1,15 +1,16 @@
 jeffreyhuang@google.com
+klausecker@google.com
 monicamwang@google.com
 muhammadq@google.com
-rayhdez@google.com
 rslawik@google.com
 sharaienko@google.com
 singhtejinder@google.com
-tsaichristine@google.com
+stwu@google.com
+tingsmu@google.com
 yaochen@google.com
 
 # Settings UI
-per-file settings_enums.proto=edgarwang@google.com
+per-file settings_enums.proto=edgarwang@google.com,chiujason@google.com,cipson@google.com
 
 # Adservices
 per-file adservices_enums.proto=binhnguyen@google.com,pdevpura@google.com
