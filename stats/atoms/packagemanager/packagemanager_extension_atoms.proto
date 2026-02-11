@@ -210,7 +210,7 @@ message PackageInstallerSessionReported {
     optional bool user_action_required = 26;
     // Whether the session was deleted because it expired.
     optional bool is_expired = 27;
-    
+
     // --- Performance section ---
 
 
