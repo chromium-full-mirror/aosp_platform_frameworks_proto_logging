@@ -86,6 +86,12 @@ extend Atom {
     optional SqliteAppOpEventReported sqlite_app_op_event_reported = 1098 [(module) = "framework"];
     optional PermissionOneTimeSessionEventReported permission_one_time_session_event_reported = 1100 [(module) = "framework"];
     optional AggregatedAppOpAccessEventReported aggregated_app_op_access_event_reported = 1103 [(module) = "framework"];
+    optional DisplayCompatRestartMenuEventReported display_compat_restart_menu_event_reported = 1134 [(module) = "framework"];
+    optional AdvancedProtectionUsbNotificationDisplayed advanced_protection_usb_notification_displayed = 1141 [(module) = "framework"];
+    optional WidgetInteractionEvent widget_interaction_event = 1175 [(module) = "framework"];
+    optional EthernetBytesTransfer ethernet_bytes_transfer = 10249 [(module) = "framework"];
+    optional SatelliteBytesTransfer satellite_bytes_transfer = 10250 [(module) = "framework"];
+    optional CustomVibrationPatternReported custom_vibration_pattern_reported = 1173 [(module) = "framework"];
 }
 
 /**
@@ -1378,7 +1384,7 @@ message AdvancedProtectionStateInfo {
     optional int32 hours_since_last_change = 2;
 }
 
-/** Reports failures of enableUsbData signal API calls for the USB data protection feature.
+/** Reports failures of enableUsbData signal API calls for the USB data protection feature and unexpected USB events.
  * Logged from:
  *   frameworks/base/services/core/java/com/android/server/security/advancedprotection/features/UsbDataAdvancedProtectionHook.java
  * Estimated Logging Rate:
@@ -1389,6 +1395,17 @@ message AdvancedProtectionUsbStateChangeErrorReported {
     // USB data. If true, then the API call failed to enable USB data.
     optional bool desired_signal_state = 1;
     optional int32 retries_occurred = 2;
+    optional android.security.advancedprotection.UsbErrorType error_type = 3;
+}
+
+/** Reports the type of notification displayed for USB data protection.
+ * Logged from:
+ *   frameworks/base/services/core/java/com/android/server/security/advancedprotection/features/UsbDataAdvancedProtectionHook.java
+ * Estimated Logging Rate:
+ *   Peak: 25 times per device per day. | Avg: 1-3 times per device per day.
+ */
+message AdvancedProtectionUsbNotificationDisplayed {
+    optional android.security.advancedprotection.UsbNotificationType notification_type = 1;
 }
 
 /**
@@ -1478,6 +1495,7 @@ message DevicePresenceChanged {
         DEVICE_PROFILE_NEARBY_DEVICE_STREAMING = 8;
         DEVICE_PROFILE_VIRTUAL_DEVICE = 9;
         DEVICE_PROFILE_WEARABLE_SENSING = 10;
+        DEVICE_PROFILE_FITNESS_TRACKER = 11;
     }
 
     enum DevicePresenceStatus {
@@ -1621,4 +1639,140 @@ message AggregatedAppOpAccessEventReported {
     optional int64 background_rejected_count = 7;
     optional int64 foreground_duration_millis = 8;
     optional int64 background_duration_millis = 9;
+}
+
+/**
+ * Logs events reported for the Display Compat restart menu of an app.
+ *
+ * Logged from:
+ *   frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/compatui/CompatUIController.java
+ *   frameworks/base/services/core/java/com/android/server/wm/AppCompatDisplayCompatModePolicy.java
+ */
+message DisplayCompatRestartMenuEventReported {
+  // UID of the package that has the button.
+  optional int32 uid = 1 [(is_uid) = true];
+
+  // The event that was reported.
+  optional android.framework.compat.RestartMenuEvent event = 2;
+}
+
+/**
+ * Reports bytes transferred via ethernet by UID. Each pull produces atoms that record stats of
+ * all processes that used ethernet data since device boot.
+ * Logged from:
+ *   frameworks/base/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java
+ */
+message EthernetBytesTransfer {
+    // The UID of the app using network bytes. Isolated UIDs are dropped in StatsPullAtomService,
+    // and we do not record data usage for them. Isolated UIDs are frequently recycled, and we can't
+    // accurately attribute the data usage to a source.
+    optional int32 uid = 1 [(is_uid) = true];
+
+    // Network tag for the data transmitted - see TrafficStats#getAndSetThreadStatsTag for more
+    // details regarding network tags.
+    optional int32 tag = 2;
+
+    // Was the data usage logged here transmitted via a metered network?
+    optional bool is_metered = 3;
+
+    // Was the data used from a process running in foreground of background?
+    optional bool is_foreground = 4;
+
+    optional int64 rx_bytes = 5;
+
+    optional int64 rx_packets = 6;
+
+    optional int64 tx_bytes = 7;
+
+    optional int64 tx_packets = 8;
+}
+
+/**
+ * Reports bytes transferred via satellite by UID. Each pull produces atoms that record stats of
+ * all processes that used satellite data since device boot.
+ * Logged from:
+ *   frameworks/base/services/core/java/com/android/server/stats/pull/StatsPullAtomService.java
+ */
+message SatelliteBytesTransfer {
+    // The UID of the app using network bytes. Isolated UIDs are dropped in StatsPullAtomService,
+    // and we do not record data usage for them. Isolated UIDs are frequently recycled, and we can't
+    // accurately attribute the data usage to a source.
+    optional int32 uid = 1 [(is_uid) = true];
+
+    // Network tag for the data transmitted - see TrafficStats#getAndSetThreadStatsTag for more
+    // details regarding network tags.
+    optional int32 tag = 2;
+
+    // Was the data usage logged here transmitted via a metered network?
+    optional bool is_metered = 3;
+
+    // Was the data used from a process running in foreground of background?
+    optional bool is_foreground = 4;
+
+    optional int64 rx_bytes = 5;
+
+    optional int64 rx_packets = 6;
+
+    optional int64 tx_bytes = 7;
+
+    optional int64 tx_packets = 8;
+}
+
+/**
+ * Atom for a custom vibration pattern has saved or played by a ringtone or a notification.
+ * Estimated logging rate:
+ *   The event collected when the user saved a new selected custom vibration pattern from system
+ *   settings, or when a user receives calls/texts, or other notifications play the selected
+ *   custom vibration pattern. Roughly it could be up to ~200 atoms / day.
+ */
+message CustomVibrationPatternReported {
+  optional EventType event_type = 1;
+  /** The ringtone type defined in RingtoneManager#TYPE_*/
+  optional int32 ringtone_type = 2;
+  /** The ID of the vibration pattern */
+  optional int32 pattern_id = 3;
+  /** The current ringer mode from AudioManager */
+  optional int32 current_ringer_mode = 4;
+  /**
+   * Whether the vibration pattern is from the ringtone contains audio-coupled haptics channels.
+   * See RingtoneManager#hasHapticChannels, if true means the rhythm of the pattern is synchronized
+   * with the audio channel.
+   */
+  optional bool is_audio_coupled_haptics = 5;
+
+  enum EventType {
+    UNKNOWN = 0;
+    VIBRATION_PATTERN_SAVED = 1;
+    VIBRATION_PATTERN_PLAYED = 2;
+  }
+}
+
+/*
+ * Logs the interaction with widgets managed by AppWidgetService.
+ * Estimated Logging Rate: 24 per device per day
+ * Logged from:
+ *   frameworks/base/services/appwidget/java/com/android/server/appwidget/AppWidgetServiceImpl.java
+ */
+message WidgetInteractionEvent {
+    // The uid of the app that hosts this widget.
+    optional int32 host_uid = 1 [(is_uid) = true];
+
+    // The ComponentName of the AppWidgetProvider. Allows us to identify what type of widget this
+    // interaction came from.
+    optional string provider = 2;
+
+    // The start of the time range that this event represents in epoch milliseconds.
+    optional int64 start_millis = 3;
+
+    // The end of the time range that this event represents in epoch milliseconds.
+    optional int64 end_millis = 4;
+
+    // The duration that the widget was visible within the range of time that this event represents.
+    optional int64 visible_duration_millis = 5;
+
+    // The global coordinates of the widget at the end of the event time range.
+    optional int32 rect_left = 6;
+    optional int32 rect_top = 7;
+    optional int32 rect_right = 8;
+    optional int32 rect_bottom = 9;
 }

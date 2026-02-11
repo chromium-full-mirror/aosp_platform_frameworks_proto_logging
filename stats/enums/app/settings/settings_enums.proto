@@ -2471,6 +2471,140 @@ enum Action {
     // CATEGORY: SETTINGS
     // OS: V
     ACTION_SUPERVISION_MAIN_TOGGLE_ON = 2082;
+
+    // ACTION: Track entry point of the user into the transit onboarding process
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_ENTRY_SOURCE = 2083;
+
+    // ACTION: Mark the user who starts the transit onboarding process
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_START = 2084;
+
+    // ACTION: Marks the user who completes the transit onboarding process
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_COMPLETE = 2085;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    // Marks the user who enters this page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_ADDRESS_PAGE_VIEW = 2086;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    // Tracks whether addresses already exist when the user enters this page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_ADDRESSES_INITIAL_EXIST = 2087;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    // Tracks whether the user has completed the address editing
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_ADDRESS_EDIT_COMPLETE = 2088;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings
+    // Marks the user who enters this page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_PERMISSION_PAGE_VIEW = 2089;
+
+    // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_BACKGROUND_LOCATION_CHANGED_ON_EXIT = 2090;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_HISTORY_CHANGED_ON_EXIT = 2091;
+
+    // ACTION: Transit onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings > Set up Transit mode
+    // Marks the user who enters this page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_PAGE_VIEW = 2092;
+
+    // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings > Set up Transit mode
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_SOUND_CHANGED_ON_EXIT = 2093;
+
+    // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings > Set up Transit mode
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_BLUETOOTH_CHANGED_ON_EXIT = 2094;
+
+    // ACTION: Modes > Transit
+    // Tracks the user Transit Mode on/off status
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_MODE_TOGGLE_STATE = 2095;
+
+    // ACTION: Modes > Transit > Mode settings
+    // Tracks whether the user enters the Transit Mode settings page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_MODE_PAGE_VIEW = 2096;
+
+    // ACTION: Modes > Transit > Mode settings
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_MODE_SOUND_CHANGED_ON_EXIT = 2097;
+
+    // ACTION: Modes > Transit > Mode settings
+    // Tracks if the user changes the state when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_MODE_BLUETOOTH_CHANGED_ON_EXIT = 2098;
+
+    // ACTION: Settings > Parental controls > Supervision main toggle
+    //         > Supervision generic error screen > Try again button
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_SUPERVISION_TRY_AGAIN = 2099;
+
+    // OPEN: Settings > System -> Touchpad
+    // OPEN: Settings > System -> Mouse
+    // CATEGORY: SETTINGS
+    ACTION_TOP_LEFT_ACTION_CORNER_SHORTCUT_CHANGED = 2100;
+    ACTION_TOP_RIGHT_ACTION_CORNER_SHORTCUT_CHANGED = 2101;
+    ACTION_BOTTOM_LEFT_ACTION_CORNER_SHORTCUT_CHANGED = 2102;
+    ACTION_BOTTOM_RIGHT_ACTION_CORNER_SHORTCUT_CHANGED = 2103;
+
+    // Action: Measures the duration from initiating the read ambient data request to successfully
+    // retrieving the Maps account index.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_AMBIENT_DATA_READ_LATENCY = 2104;
+
+    // Action: Measures the duration from initiating the eligibility check to receiving a response
+    // for the location history status.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_ELIGIBILITY_CHECK_LATENCY = 2105;
+
+    // Action: Measures the duration from initiating the authorization token acquisition to
+    //         successfully obtaining the token for querying home or work addresses.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_FETCH_LATENCY_GET_AUTH_TOKEN = 2106;
+
+    // Action: Measures the duration from initiating the Geller sync to the completion for querying
+    //         home or work addresses.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_FETCH_LATENCY_GELLER_SYNC = 2107;
+
+    // Action: Measures the duration from the start of reading the Geller data to its completion.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_FETCH_LATENCY_GELLER_READ = 2108;
+
+    // Action: Measures the duration from converting a place ID into a formatted address.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_FETCH_LATENCY_PLACE_API = 2109;
+
+    // Action: Measures the entire duration of the location fetch process, from start to finish.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_FETCH_LATENCY_TOTAL = 2110;
+
+    // ACTION: Settings > System -> Touchpad -> Use
+    // Tracks the package name of the app the user choose to launch with three finger tap
+    // CATEGORY: SETTINGS
+    ACTION_TOUCHPAD_THREE_FINGER_TAP_LAUNCHING_APP = 2111;
 }
 
 /**
@@ -5952,6 +6086,37 @@ enum PageId {
     // OPEN: Settings > Display > Always-on displays
     // CATEGORY: SETTINGS
     AMBIENT_DISPLAY_ALWAYS_ON = 2176;
+
+    // Settings > Parental controls > Supervision generic error screen
+    // CATEGORY: SETTINGS
+    DIALOG_SUPERVISION_GENERIC_ERROR = 2177;
+
+    // OPEN: Settings > System -> Touchpad
+    // OPEN: Settings > System -> Mouse
+    // CATEGORY: SETTINGS
+    ACTION_CORNERS = 2178;
+
+    // Settings > Parental controls > App store filters
+    // CATEGORY: SETTINGS
+    SUPERVISION_APP_STORE_FILTERS = 2179;
+
+    // OPEN: Settings > Accessibility > Hearing devices > Send feedback (when user uses ASHA type hearing aids)
+    // CATEGORY: SETTINGS
+    // OS: B
+    ACCESSIBILITY_HEARING_DEVICES_ASHA_FEEDBACK = 2180;
+
+    // OPEN: Settings > Accessibility > Hearing devices > Send feedback (when user uses HAP type hearing aids)
+    // CATEGORY: SETTINGS
+    // OS: B
+    ACCESSIBILITY_HEARING_DEVICES_HAP_FEEDBACK = 2181;
+
+    // Settings > Connected Device > External displays
+    // CATEGORY: SETTINGS
+    SETTINGS_EXTERNAL_DISPLAY_CATEGORY = 2182;
+
+    // Settings > Accounts and backup
+    // CATEGORY: SETTINGS
+    ACCOUNTS_AND_BACKUP = 2183;
 }
 
 // Battery Saver schedule types.

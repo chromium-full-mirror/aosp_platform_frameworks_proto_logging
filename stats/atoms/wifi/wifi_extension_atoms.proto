@@ -55,6 +55,10 @@ extend Atom {
     optional WifiSoftApCallbackOnClientsDisconnected wifi_soft_ap_callback_on_clients_disconnected
         = 1010 [(module) = "wifi"];
     optional WifiNetworkValidationReport wifi_network_validation_report = 1057 [(module) = "wifi"];
+    optional WifiPeriodicScanReport wifi_periodic_scan_report = 1128 [(module) = "wifi"];
+    optional WifiQosPoliciesFromAccessPointRequested wifi_qos_policies_from_access_point_requested = 1148 [(module) = "wifi"];
+    optional WifiQosPoliciesFromApplicationRequested wifi_qos_policies_from_application_requested = 1158 [(module) = "wifi"];
+    optional SoftApInfoChanged soft_ap_info_changed = 1166 [(module) = "wifi"];
 
     // Pull metrics
     optional WifiAwareCapabilities wifi_aware_capabilities = 10190 [(module) = "wifi"];
@@ -349,6 +353,8 @@ message WifiAwareCapabilities {
     optional int32 ndp_number = 6;
     // Max number of the discovery session
     optional int32 discovery_session_number = 7;
+    // If periodic ranging supported
+    optional android.net.wifi.TriState is_periodic_ranging_supported = 8;
 }
 
 // Logged when the Wifi Aware resources is used by Apps
@@ -486,6 +492,12 @@ message WifiSettingInfo {
         LOCATION_MODE = 8;
         // A flag controlled by DeviceConfig to dry run external scorer or not.
         EXTERNAL_SCORER_DRY_RUN = 9;
+        // QoS feature initiated by the access point
+        QOS_NETWORK_CENTRIC = 10;
+        // QoS feature initiated by an application
+        QOS_APPLICATION_CENTRIC = 11;
+        // Whether mobility state is set
+        MOBILITY_STATE_AVAILABLE = 12;
     }
 
     // Name of the Wifi setting
@@ -630,6 +642,12 @@ message WifiApCapabilitiesReported {
     optional bool is_ecps_priority_access_supported = 26;
     // AP channel width for the connection
     optional android.net.wifi.WifiChannelWidth channel_width_mhz = 27;
+    // Whether AP supports Pre-association security negotiation (PASN)
+    optional android.net.wifi.TriState is_pasn_supported = 28;
+    // Whether AP supports HE LTF (High Efficiency - Long Training Field)
+    optional android.net.wifi.TriState is_secure_he_ltf_supported = 29;
+    // Whether AP requires ranging frame protection
+    optional android.net.wifi.TriState is_ranging_frame_protection_required = 30;
 }
 
 /*
@@ -776,6 +794,8 @@ message ScorerPredictionResultReported {
     optional TrueFalseUnknown speed_sufficient_throughput_predictor_ds = 10;
     // ThroughputPredictor calculated link speed is sufficient in the upstream direction.
     optional TrueFalseUnknown speed_sufficient_throughput_predictor_us = 11;
+    // Whether the scorer is enabled
+    optional TrueFalseUnknown is_active_scorer = 12;
 }
 
 /**
@@ -885,4 +905,219 @@ message WifiNetworkValidationReport {
 
     // Device connect to a captive portal network
     optional bool captive_portal_detected = 4;
+}
+
+
+/**
+* Logs when WifiConnectivityManager register periodic scan
+*
+* Estimated Logging Rate:
+*  Peak: 300 times per device per day.
+*  Avg: 50 times per device per day.
+*/
+message WifiPeriodicScanReport {
+
+    enum ScanType {
+        UNKNOWN = 0;
+
+        // Optimize the scan for lower latency
+        LOW_LATENCY = 1;
+
+        // Optimize the scan for lower power usage
+        LOW_POWER = 2;
+
+        //Optimize the scan for higher accuracy
+        HIGH_ACCURACY = 3;
+    }
+
+    // is Wifi in connected state
+    optional bool is_wifi_connected = 1;
+
+    // is full band scanning
+    optional bool is_full_band_scan = 2;
+
+    // scan type
+    optional ScanType scan_type = 3;
+
+    // the time interval between two periodic scan
+    optional int32 scan_interval_ms = 4;
+}
+
+/**
+ * Logged when a request to add QoS policies is received from an Access Point.
+ *
+ * Logged From: QosPolicyRequestHandler
+ * Estimated Logging Rate:
+ *  Peak: 200 times per device per day.
+ *  Avg: 25 times per device per day.
+ */
+message WifiQosPoliciesFromAccessPointRequested {
+    // Number of QoS policies requested in this batch
+    optional int32 num_policies = 1;
+
+    // Whether any policies in the batch use the Source IP classifier
+    optional bool uses_classifier_source_ip = 2;
+
+    // Whether any policies in the batch use the Destination IP classifier
+    optional bool uses_classifier_destination_ip = 3;
+
+    // Whether any policies in the batch use the Destination Port Range classifier
+    optional bool uses_classifier_destination_port_range = 4;
+
+    // Whether any policies in the batch use the Source Port classifier
+    optional bool uses_classifier_source_port = 5;
+
+    // Whether any policies in the batch use the IP Protocol classifier
+    optional bool uses_classifier_ip_protocol = 6;
+}
+
+/**
+ * Logged when a request to add QoS policies is received from an application.
+ *
+ * Logged From: ApplicationQosPolicyRequestHandler
+ * Estimated Logging Rate:
+ *  Peak: 200 times per device per day.
+ *  Avg: 25 times per device per day.
+ */
+message WifiQosPoliciesFromApplicationRequested {
+    /**
+     * Direction of the traffic stream
+     */
+    enum Direction {
+        UNKNOWN = 0;
+
+        // Policies match packets in the downlink direction
+        DOWNLINK = 1;
+
+        // Policies match packets in the uplink direction
+        UPLINK = 2;
+    }
+
+    // Number of QoS policies requested in this batch
+    optional int32 num_policies = 1;
+
+    // The uid of the requesting application
+    optional int32 uid = 2 [(is_uid) = true];
+
+    // Direction of the traffic stream that these policies apply to
+    optional Direction direction = 3;
+
+    /**
+     * Classifiers
+     */
+
+    // Whether any policies in the batch use the Source IP classifier
+    optional bool uses_classifier_source_ip = 4;
+
+    // Whether any policies in the batch use the Destination IP classifier
+    optional bool uses_classifier_destination_ip = 5;
+
+    // Whether any policies in the batch use the Source Port classifier
+    optional bool uses_classifier_source_port = 6;
+
+    // Whether any policies in the batch use the Destination Port classifier
+    optional bool uses_classifier_destination_port = 7;
+
+    // Whether any policies in the batch use the Destination Port Range classifier
+    optional bool uses_classifier_destination_port_range = 8;
+
+    // Whether any policies in the batch use the IP Protocol classifier
+    optional bool uses_classifier_ip_protocol = 9;
+
+    // Whether any policies in the batch use the IP Version classifier
+    optional bool uses_classifier_ip_version = 10;
+
+    // Whether any policies in the batch use the Flow Label classifier
+    optional bool uses_classifier_flow_label = 11;
+
+    // Whether any policies in the batch use the DSCP classifier
+    optional bool uses_classifier_dscp = 12;
+
+    /**
+     * QoS characteristics
+     */
+
+    // Whether any policies in the batch use QoS characteristics
+    optional bool uses_qos_characteristics = 13;
+
+    // Whether any policies in the batch use the Max MSDU Size characteristic
+    optional bool uses_characteristic_max_msdu_size = 14;
+
+    // Whether any policies in the batch use the Service Start Time Info characteristic
+    optional bool uses_characteristic_service_start_time_info = 15;
+
+    // Whether any policies in the batch use the Mean Data Rate characteristic
+    optional bool uses_characteristic_mean_data_rate = 16;
+
+    // Whether any policies in the batch use the Burst Size characteristic
+    optional bool uses_characteristic_burst_size = 17;
+
+    // Whether any policies in the batch use the MSDU Lifetime characteristic
+    optional bool uses_characteristic_msdu_lifetime = 18;
+
+    // Whether any policies in the batch use the MSDU Delivery Info characteristic
+    optional bool uses_characteristic_msdu_delivery_info = 19;
+}
+
+/**
+ * Logged when SoftAp Info changed intent is triggered
+ *
+ * Logged From: SoftApManager.onInfoChanged
+ * Estimated Logging Rate:
+ *  Peak: 50 times per device per day.
+ *  Avg: 10 times per device per day.
+ */
+message SoftApInfoChanged {
+    enum ChannelWidthMhz {
+        CHANNEL_WIDTH_UNKNOWN = 0;
+
+        // SAP Channel bandwidth is 20 MHZ but no HT.
+        CHANNEL_WIDTH_20MHZ_NOHT = 1;
+
+        // SAP Channel bandwidth is 20
+        CHANNEL_WIDTH_20MHZ = 2;
+
+        // SAP Channel bandwidth is 40
+        CHANNEL_WIDTH_40MHZ = 3;
+
+        // SAP Channel bandwidth is 80
+        CHANNEL_WIDTH_80MHZ = 4;
+
+        // SAP Channel bandwidth is 160 MHZ, but 80MHZ + 80MHZ.
+        CHANNEL_WIDTH_80MHZ_PLUS_MHZ = 5;
+
+        // SAP Channel bandwidth is 160
+        CHANNEL_WIDTH_160MHZ = 6;
+
+        // SAP Channel bandwidth is 2160 MHZ.
+        CHANNEL_WIDTH_2160MHZ = 7;
+
+        // SAP Channel bandwidth is 4320 MHZ.
+        CHANNEL_WIDTH_4320MHZ = 8;
+
+        //SAP Channel bandwidth is 6480 MHZ.
+        CHANNEL_WIDTH_6480MHZ = 9;
+
+        // SAP Channel bandwidth is 8640 MHZ
+        CHANNEL_WIDTH_8640MHZ = 10;
+
+        // SAP Channel bandwidth is 320 MHZ.
+        CHANNEL_WIDTH_320MHZ = 11;
+
+        // SAP Channel bandwidth is automatically selected by the chip.
+        CHANNEL_WIDTH_AUTO = 12;
+    }
+
+    // The center frequency of the primary 20 MHz frequency (in MHz) of the channel over which the
+    // Soft AP was set.
+    optional int32 channel_frequency_mhz = 1;
+
+    // Band of the Soft AP
+    optional int32 band = 2;
+
+    // Soft AP channel width
+    optional ChannelWidthMhz channel_width_mhz = 3;
+
+    // Wi-Fi standard of the connection
+    optional android.net.wifi.WifiStandard standard = 4;
 }

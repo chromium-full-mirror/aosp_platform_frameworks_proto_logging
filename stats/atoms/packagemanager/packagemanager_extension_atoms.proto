@@ -29,6 +29,13 @@ extend Atom {
       [(module) = "framework"];
   optional PackageInstallerSessionReported package_installer_session_reported = 1101
       [(module) = "framework"];
+  optional PackageChangedBroadcastReported package_changed_broadcast_reported = 1129
+      [(module) = "framework"];
+  optional PackageManagerCacheInvalidationReported
+      package_manager_cache_invalidation_reported = 1135
+      [(module) = "framework"];
+  optional InitAppScanReported init_app_scan_reported = 1171
+      [(module) = "framework"];
 }
 
 /**
@@ -219,4 +226,346 @@ message PackageInstallerSessionReported {
     optional int64 internal_installation_duration_millis = 32;
     // The duration between when the session was created to when the session has completed.
     optional int64 session_lifetime_duration_millis = 33;
+
+    // --- Additional ADI params session
+
+    // System's default developer verification policy.
+    enum DeveloperVerificationPolicy {
+        POLICY_UNSPECIFIED = 0;
+        POLICY_NONE = 1;
+        POLICY_FAIL_OPEN = 2;
+        POLICY_FAIL_WARN = 3;
+        POLICY_FAIL_CLOSED = 4;
+    }
+    optional DeveloperVerificationPolicy adi_verification_policy = 34;
+    // UID of the verifier module
+    optional int32 adi_verifier_uid = 35 [(is_uid) = true];
+
+    // --- ADI result section ---
+
+    // Reason why ADI verification was bypassed.
+    // This corresponds to the reason code integer passed from the ADI module to the system,
+    // using the DeveloperVerificationSession#reportVerificationBypassed(int) method.
+    // Some predefined values are:
+    //  0: The verification was bypassed due to unspecified reason.
+    //  1: The verification was bypassed because the installation was initialized
+    //     from ADB.
+    //  2: The verification was bypassed because it could not be performed due to
+    //     emergency.
+    //  3: The verification was bypassed because the installation was done in a
+    //     testing environment.
+    optional int32 adi_bypassed_reason = 36;
+    // Whether a timeout extension has been requested by the verifier.
+    optional bool adi_timeout_extension_requested = 37;
+    // Whether the verification session has extension params.
+    optional bool adi_has_extension_params = 38;
+    // Whether a policy override has been requested by the verifier.
+    optional bool adi_verification_policy_override_requested = 39;
+    // Policy override value for the session.
+    optional DeveloperVerificationPolicy adi_session_policy_override_value = 40;
+    // The response from the verifier.
+    enum DeveloperVerificationResponse {
+        RESPONSE_UNSPECIFIED = 0;
+        RESPONSE_COMPLETE_WITH_PASS = 1;
+        RESPONSE_COMPLETE_WITH_REJECT = 2;
+        RESPONSE_INCOMPLETE_UNKNOWN = 3;
+        RESPONSE_INCOMPLETE_NETWORK_UNAVAILABLE = 4;
+        RESPONSE_TIMEOUT = 5;
+        RESPONSE_MODULE_DISCONNECTED = 6;
+        RESPONSE_OTHER = 7;
+    }
+    optional DeveloperVerificationResponse adi_verifier_response = 41;
+    // ASL status
+    enum DeveloperVerificationAslStatus {
+        ASL_STATUS_UNSPECIFIED = 0;
+        ASL_STATUS_GOOD = 1;
+        ASL_STATUS_BAD = 2;
+    }
+    optional DeveloperVerificationAslStatus asl_status = 42;
+    // Was use action required for adi.
+    optional bool adi_user_action_required = 43;
+    // The reason code why adi required user action, which corresponds to the system API DEVELOPER_VERIFICATION_USER_ACTION_NEEDED_REASON codes.
+    enum DeveloperVerificationUserActionRequiredReason {
+        USER_ACTION_REQUIRED_REASON_UNSPECIFIED = 0;
+        USER_ACTION_REQUIRED_REASON_NETWORK_UNAVAILABLE = 1;
+        USER_ACTION_REQUIRED_REASON_DEVELOPER_BLOCKED = 2;
+        USER_ACTION_REQUIRED_REASON_LITE_VERIFICATION = 3;
+        USER_ACTION_REQUIRED_REASON_UNKNOWN = 4;
+    }
+    optional DeveloperVerificationUserActionRequiredReason adi_user_action_required_reason = 44;
+    // User response code, this responds to the system API DEVELOPER_VERIFICATION_USER_RESPONSE codes.
+    enum DeveloperVerificationUserResponse {
+        USER_RESPONSE_UNSPECIFIED = 0;
+        USER_RESPONSE_ERROR = 1;
+        USER_RESPONSE_ABORT = 2;
+        USER_RESPONSE_RETRY = 3;
+        USER_RESPONSE_INSTALL_ANYWAY = 4;
+    }
+    optional DeveloperVerificationUserResponse adi_user_response = 45;
+    // Retry count, if the user selected retry as the response.
+    optional int32 adi_retry_count = 46;
+    // Whether the adi verification was using the Lite variation.
+    optional bool is_adi_lite = 47;
+    // Failure reason when the install failed because of ADI, which corresponds to the EXTRA_DEVELOPER_VERIFICATION_FAILURE_REASON codes.
+    enum DeveloperVerificationFailureReason {
+        DEVELOPER_VERIFICATION_FAILED_REASON_UNSPECIFIED = 0;
+        DEVELOPER_VERIFICATION_FAILED_REASON_NETWORK_UNAVAILABLE = 1;
+        DEVELOPER_VERIFICATION_FAILED_REASON_DEVELOPER_BLOCKED = 2;
+    }
+    optional DeveloperVerificationFailureReason adi_verification_failed_reason = 48;
+
+    // Package name of the app to be installed, if a session failed because of ADI verification rejection. Null otherwise.
+    optional string adi_failed_package_name = 49;
+
+    // --- Performance section ---
+
+    // Whether onVerificationCancelled was called. It can be true only when a session is abandoned.
+    optional bool adi_on_verification_cancelled_called = 50;
+    // The duration it took for ADI verification to complete for the session, from when onVerificationRequired is called till when a response is received from the verifier (or timeout)
+    optional int64 adi_verification_duration_millis = 51;
+    // The duration between onPackageNameAvailable is called till when onVerificationRequired is called. -1 if unapplicable.
+    optional int64 adi_verification_prep_duration_millis = 52;
+    // The duration between the last onVerificationRetry is called till when a response is received from the verifier (or timeout). -1 if unapplicable.
+    optional int64 adi_verification_retry_duration_millis = 53;
+    // The duration between then the binding is first started and when the verifier is connected.
+    optional int64 adi_verification_connection_millis = 54;
+
+    // Whether the user has responded in the user confirmation dialog.
+    optional bool user_response_received = 55;
+    // Whether the user has responded in the developer verification confirmation dialog.
+    optional bool adi_user_response_received = 56;
+
+    // The UID of the app that was installed or updated if the session was successful, -1 otherwise.
+    optional int32 app_uid = 57 [(is_uid) = true];
+}
+
+/**
+ * Logs the reason of the PACKAGE_CHANGED broadcast is sent.
+ *
+ * Logged from:
+ *      frameworks/base/services/core/java/com/android/server/pm/BroadcastHelper.java
+ */
+message PackageChangedBroadcastReported {
+  // The reason of the PACKAGE_CHANGED broadcast.
+  enum PackageChangedReason {
+    // The PACKAGE_CHANGED broadcast is sent due to unspecified reason.
+    PACKAGE_CHANGED_REASON_UNSPECIFIED = 0;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the component state being changed.
+    PACKAGE_CHANGED_REASON_COMPONENT_STATE_CHANGED = 1;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the package state being changed.
+    PACKAGE_CHANGED_REASON_PACKAGE_STATE_CHANGED = 2;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the component label icon being changed.
+    PACKAGE_CHANGED_REASON_COMPONENT_LABEL_ICON_CHANGED = 3;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the component state being reset to default.
+    PACKAGE_CHANGED_REASON_COMPONENT_STATE_RESET = 4;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the mime group being changed.
+    PACKAGE_CHANGED_REASON_MIME_GROUP_CHANGED = 5;
+
+    // The PACKAGE_CHANGED broadcast is sent due to an overlay being changed.
+    PACKAGE_CHANGED_REASON_OVERLAY_CHANGED = 6;
+
+    // The PACKAGE_CHANGED broadcast is sent due to the static shared library being changed.
+    PACKAGE_CHANGED_REASON_STATIC_SHARED_LIBRARY_CHANGED = 7;
+
+    // The PACKAGE_CHANGED broadcast is sent due to testing.
+    PACKAGE_CHANGED_REASON_TEST = 8;
+  }
+
+  // The UID for which the application calls this method.
+  optional int32 calling_uid = 1 [(is_uid) = true];
+
+  // The UID for which the package has been changed. The change included the component of the
+  // package or package itself.
+  optional int32 changed_uid = 2 [(is_uid) = true];
+
+  // The reason of PACKAGE_CHANGED broadcast.
+  optional PackageChangedReason reason = 3;
+}
+
+/**
+ * Logs when to call PropertyInvalidatedCache invalidation.
+ *
+ * The event is reported every time when a cache for package manager is invalidated. For
+ * example, when a state change happens in any of the packages installed on the device,
+ * the getPackageInfoCache will be invalidated and this event will be reported.
+ *
+ * Based on the existing data, the frequency of such events is on the order of hundreds per day.
+ *
+ * Logged from:
+ *      frameworks/base/services/core/java/com/android/server/pm//PackageManagerService.java
+ */
+message PackageManagerCacheInvalidationReported {
+  // Define what kind of data is stored in the cache.
+  enum CacheType {
+    // Unspecific what kind of data is stored in the cache.
+    CACHE_TYPE_UNSPECIFIED = 0;
+
+    // The query data of ApplicationInfo and PackageInfo are stored in the cache.
+    CACHE_TYPE_APPLICATION_AND_PACKAGE_INFO = 1;
+
+    // The query data of packages for UID are stored in the cache.
+    CACHE_TYPE_GET_PACKAGES_FOR_UID = 2;
+  }
+
+  // Define the reason to call the invalidation.
+  enum InvalidationReason {
+    // Unspecific when to call the invalidation.
+    INVALIDATION_REASON_UNSPECIFIED = 0;
+
+    // When install the apex package.
+    INVALIDATION_REASON_INSTALL_APEX_PACKAGE = 1;
+
+    // When delete the package.
+    INVALIDATION_REASON_DELETE_PACKAGE = 2;
+
+    // When commit the package.
+    INVALIDATION_REASON_INSTALL_PACKAGE = 3;
+
+    // When the onChanged method is called in AppsFilterImpl.
+    INVALIDATION_REASON_APP_FILTER_CHANGE = 4;
+
+    // When write the package restrictions.
+    INVALIDATION_REASON_WRITE_PACKAGE_RESTRICTIONS = 5;
+
+    // When write the settings.
+    INVALIDATION_REASON_WRITE_SETTINGS = 6;
+
+    // When grant implicit access.
+    INVALIDATION_REASON_GRANT_IMPLICIT_ACCESS = 7;
+
+    // When initialize the package manager service.
+    INVALIDATION_REASON_PACKAGE_MANAGER_SERVICE_INIT = 8;
+
+    // When package manager service schedule write settings.
+    INVALIDATION_REASON_SCHEDULE_WRITE_SETTINGS = 9;
+
+    // When package manager service schedule write package list.
+    INVALIDATION_REASON_SCHEDULE_WRITE_PACKAGE_LIST = 10;
+
+    // When package manager service schedule write package restrictions.
+    INVALIDATION_REASON_SCHEDULE_WRITE_PACKAGE_RESTRICTIONS = 11;
+
+    // When package manager service enable overlay packages.
+    INVALIDATION_REASON_ENABLE_OVERLAY_PACKAGES = 12;
+
+    // When package manager service disable package caches.
+    INVALIDATION_REASON_DISABLE_PACKAGE_CACHES = 13;
+
+    // When initialize the permission service.
+    INVALIDATION_REASON_PERMISSION_SERVICE_INIT = 14;
+
+    // When initialize the permission manager service.
+    INVALIDATION_REASON_PERMISSION_MANAGER_SERVICE_INIT = 15;
+
+    // When the permission flag is changed.
+    INVALIDATION_REASON_PERMISSION_FLAG_CHANGED = 16;
+
+    // When set shell permission delegate.
+    INVALIDATION_REASON_SET_SHELL_PERMISSION_DELEGATE = 17;
+
+    // When remove shell permission delegate.
+    INVALIDATION_REASON_REMOVE_SHELL_PERMISSION_DELEGATE = 18;
+
+    // When add override permission state.
+    INVALIDATION_REASON_ADD_OVERRIDE_PERMISSION_STATE = 19;
+
+    // When remove override permission state.
+    INVALIDATION_REASON_REMOVE_OVERRIDE_PERMISSION_STATE = 20;
+
+    // When clear override permission state.
+    INVALIDATION_REASON_CLEAR_OVERRIDE_PERMISSION_STATE = 21;
+
+    // When clear all override permission state.
+    INVALIDATION_REASON_CLEAR_ALL_OVERRIDE_PERMISSION_STATE = 22;
+  }
+
+  // What kind of data is stored in the cache.
+  optional CacheType cache_type = 1;
+
+  // When to call PropertyInvalidatedCache invalidation.
+  optional InvalidationReason invalidation_reason = 2;
+
+  // The number of invalidations reported.
+  optional int32 count = 3;
+}
+
+/**
+ * Reports stats on an initial app scan.
+ *
+ * Logged when a single package is scanned during the initial system boot, or during an OTA update.
+ * The metric is only logged for updated system apps, and focuses mostly on the performance and
+ * outcome of the signature verification phase.
+ *
+ * Logged from:
+ *      frameworks/base/services/core/java/com/android/server/pm/InstallPackageHelper.java
+ */
+message InitAppScanReported {
+
+  // True if the package is allow-listed for strict signature checking (for full stack integrity).
+  optional bool is_fsi_enabled = 1;
+
+  // Number of APK splits found for the package.
+  optional int32 num_apk_splits = 2;
+
+  // Signature scheme versions.
+  enum SignatureSchemeVersion {
+    // Signature scheme unknown.
+    UNKNOWN = 0;
+
+    // JAR signature scheme.
+    JAR = 1;
+
+    // SIGNING_BLOCK_V2 signature scheme.
+    V2 = 2;
+
+    // SIGNING_BLOCK_V3 signature scheme.
+    V3 = 3;
+
+    // SIGNING_BLOCK_V4 signature scheme.
+    V4 = 4;
+  }
+
+  // Signature scheme version of the package.
+  optional SignatureSchemeVersion signature_scheme_version = 3;
+
+  // The total time it took to scan the package, in milliseconds.
+  optional int64 total_scan_duration_millis = 4;
+
+  // Signature verification outcome.
+  enum InitAppScanOutcome {
+    // It is required that the first enum value is 0.
+    UNSPECIFIED = 0;
+
+    // The package was scanned successfully.
+    SUCCESS = 1;
+
+    // The package had no recognizable signatures.
+    FAILURE_NO_CERTIFICATES = 2;
+
+    // The package was signed, but the signature did not match the file content.
+    FAILURE_VERIFICATION = 3;
+
+    // The new signature did not match the one from the existing system package.
+    FAILURE_UPDATE_INCOMPATIBLE = 4;
+
+    // Split APK was signed with inconsistent certificates.
+    FAILURE_INCONSISTENT_CERTIFICATES = 5;
+
+    // A certificate in the APK was malformed or unreadable.
+    FAILURE_CERTIFICATE_ENCODING = 6;
+
+    // The package failed a general validation test, e.g. invalid apk, duplicate package, etc.
+    FAILURE_SCAN_VALIDATION = 7;
+
+    // The scan failed for a reason not listed above.
+    FAILURE_OTHER = 8;
+  }
+
+  // The final outcome of the signature verification process for this package.
+  optional InitAppScanOutcome init_app_scan_outcome = 5;
 }

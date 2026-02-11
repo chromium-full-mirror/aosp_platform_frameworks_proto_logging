@@ -38,3 +38,9 @@ enum CameraState {
   CAMERA_OPENED = 1;
   CAMERA_CLOSED = 2;
 }
+
+enum RestartMenuEvent {
+  RESTART_MENU_EVENT_UNKNOWN = 0;
+  RESTART_MENU_EVENT_APPEARED = 1;
+  RESTART_MENU_EVENT_CLICKED = 2;
+}

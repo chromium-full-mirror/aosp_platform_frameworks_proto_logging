@@ -46,6 +46,12 @@ extend Atom {
 
   optional AppSearchVmPayloadStatsReported
           app_search_vm_payload_stats_reported = 1047 [(module) = "appsearch"];
+
+  optional AppSearchVmInitializationStatsReported
+          app_search_vm_initialization_stats_reported = 1127 [(module) = "appsearch"];
+
+  optional AppSearchPersistToDiskStatsReported
+          app_search_persist_to_disk_stats_reported = 1153 [(module) = "appsearch"];
 }
 
 // Keep in sync with
@@ -61,7 +67,7 @@ enum AppSearchEnabledFeatures {
  * stats pushed from:
  *   frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/AppSearchManagerService.java
  *
- * Next tag: 27
+ * Next tag: 45
  */
 message AppSearchSetSchemaStatsReported {
     // The sampling interval for this specific type of stats
@@ -150,6 +156,62 @@ message AppSearchSetSchemaStatsReported {
     // The bitmask for all enabled features on this device. Must be one or a combination of the
     // types AppSearchEnabledFeatures.
     optional int64 enabled_features = 26;
+
+    // The last blocking operation call type.
+    optional int32 last_blocking_operation = 27;
+
+    // The latency for last blocking operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 28;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 29;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 30;
+
+    // Number of join index-incompatible schema type changes
+    optional int32 join_index_incompatible_type_change_count = 31;
+
+    // Number of scorable property-incompatible schema type changes
+    optional int32 scorable_property_incompatible_type_change_count = 32;
+
+    // Number of documents deleted.
+    optional int32 deleted_documents_count = 33;
+
+    // Whether the term index is restored.
+    optional bool is_term_index_restored = 34;
+
+    // Whether the integer index is restored.
+    optional bool is_integer_index_restored = 35;
+
+    // Whether the embedding index is restored.
+    optional bool is_embedding_index_restored = 36;
+
+    // Whether the qualified-id join index is restored.
+    optional bool is_qualified_id_join_index_restored = 37;
+
+    // Latency for setting the schema in the schema store.
+    optional int32 native_schema_store_set_schema_latency_millis = 38;
+
+    // Latency for updating the document store's derived data using
+    // DocumentStore::UpdateSchemaStore.
+    optional int32 native_document_store_update_schema_latency_millis = 39;
+
+    // Latency for updating the document store's derived data using
+    // DocumentStore::OptimizedUpdateSchemaStore.
+    optional int32 native_document_store_optimized_update_schema_latency_millis = 40;
+
+    // Latency for rebuilding the index following an index-incompatible schema change.
+    optional int32 native_index_restoration_latency_millis = 41;
+
+    // Latency for regenerating the scorable property cache.
+    optional int32 native_scorable_property_cache_regeneration_latency_millis = 42;
+
+    // Whether or not AppSearch skipped sending the schema to Icing because it didn't change.
+    optional bool skipped_icing_interaction = 43;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 44;
 }
 
 /**
@@ -302,7 +364,7 @@ message AppSearchUsageSearchIntentRawQueryStatsReported {
  * Estimated Logging Rate:
  *    Peak: 20 times in 10*1000 ms | Avg: 1 per device per day
  *
- * Next tag: 19
+ * Next tag: 20
  */
 message AppSearchAppsIndexerStatsReported {
   enum UpdateType {
@@ -342,6 +404,10 @@ message AppSearchAppsIndexerStatsReported {
 
   // App Function removal latency
   optional int64 remove_functions_from_appsearch_appsearch_latency_millis = 18;
+
+  // Flag indicating if Emergency Update has been triggered for Apps Indexer User Instance.
+  // This field is meant to be false until a Force Update is manually triggered
+  optional bool force_update_triggered = 19;
 }
 
 /**
@@ -351,7 +417,7 @@ message AppSearchAppsIndexerStatsReported {
  *   packages/modules/AppSearch/service/java/com/android/server/appsearch/appsindexer/AppOpenEventIndexerUserInstance.java
  * Estimated Logging Rate: once per device per day
  *
- * Next tag: 9
+ * Next tag: 10
  */
 message AppSearchAppOpenEventIndexerStatsReported {
 
@@ -371,6 +437,10 @@ message AppSearchAppOpenEventIndexerStatsReported {
   // Timestamps
   optional int64 update_start_wallclock_timestamp_millis = 7;
   optional int64 last_app_update_wallclock_timestamp_millis = 8;
+
+  // Flag indicating if Emergency Update has been triggered for AppOpenEvent Indexer User Instance.
+  // This field is meant to be false until a Force Update is manually triggered
+  optional bool force_update_triggered = 9;
 }
 
 /**
@@ -414,4 +484,162 @@ message AppSearchVmPayloadStatsReported {
    * call.
    */
   optional int32 stop_reason = 6;
+}
+
+/**
+ * Statistics for multiple AppSearch VM start attempts in MODE_BYTES. It is reported under
+ * AppSearchVmInitializationStatsReported.
+ *
+ * Next tag: 2
+ */
+message AppSearchVmStartAttempts {
+  /**
+   * Statistics for a single VM start attempt.
+   *
+   * Next tag: 3
+   */
+  message Stats {
+    /** The enum class of AppSearch VM start status code. */
+    message Status {
+      // Next tag: 4
+      enum Code {
+        UNKNOWN = 0;
+
+        // Indicates that the VM starts successfully.
+        SUCCESS = 1;
+
+        // Indicates that timeout occurs when attempting to start the VM.
+        TIMEOUT = 2;
+
+        // Indicates that an error occurs when attempting to start the VM.
+        ERROR = 3;
+      }
+    }
+    optional Status.Code status_code = 1;
+
+    /** Overall time for a single VM start attempt in milliseconds. */
+    optional int64 latency_millis = 2;
+  }
+  repeated Stats stats = 1;
+}
+
+/**
+ * Statistics for AppSearch VM initialization. It may contain multiple start attempts (i.e. retries)
+ * due to errors.
+ *
+ * Logged from:
+ *   packages/modules/AppSearch/service/java/com/android/server/appsearch/isolated_storage_service/IsolatedStorageServiceManager.java
+ * Estimated Logging Rate:
+ *    Peak: 5 times in 10*1000 ms | Avg: 10 per device per day
+ *
+ * Next tag: 3
+ */
+message AppSearchVmInitializationStatsReported {
+  /** The enum class of AppSearch VM initialization type. */
+  message VmInitializationType {
+    // Next tag: 3
+    enum Code {
+      UNKNOWN = 0;
+
+      BOOTING = 1;
+
+      RECONNECTING = 2;
+    }
+  }
+  optional VmInitializationType.Code vm_init_type = 1;
+
+  optional AppSearchVmStartAttempts vm_start_attempts = 2 [(android.os.statsd.log_mode) = MODE_BYTES];
+}
+
+/**
+ * Stats for persist-to-disk operations in AppSearch.
+
+ * Next tag: 27
+ */
+message AppSearchPersistToDiskStatsReported {
+
+  // The sampling interval for this specific type of stats
+  // For example, sampling_interval=10 means that one out of every 10 stats was logged.
+  optional int32 sampling_interval = 1;
+
+  // # of previous skipped sample for this specific type of stats
+  // We can't push atoms too closely, so some samples might be skipped
+  // In order to extrapolate the counts, we need to save the number of skipped stats and add it back
+  // For example, the true count of an event could be estimated as:
+  //   SUM(sampling_interval * (num_skipped_sample + 1)) as est_count
+  optional int32 num_skipped_sample = 2;
+
+  // Package UID of the application.
+  optional int32 uid = 3 [(is_uid) = true];
+
+  // Needs to be sync with AppSearchResult#ResultCode in
+  // packages/modules/AppSearch/framework/java/external/android/app/appsearch/AppSearchResult.java
+  optional int32 status_code = 4;
+
+  // The bitmask for all enabled features on this device. Must be one or a combination of the
+  // types AppSearchEnabledFeatures.
+  optional int64 enabled_features = 5;
+
+  // The call type that trigger this persist to disk call.
+  optional int32 trigger_call_type = 6;
+
+  // The last blocking operation call type.
+  optional int32 last_blocking_operation = 7;
+
+  // The latency for last blocking operation which hold the write lock in milliseconds.
+  optional int32 last_blocking_operation_latency_millis = 8;
+
+  // The time passed while waiting to acquire the lock during Java function calls
+  optional int32 java_lock_acquisition_latency_millis = 9;
+
+  // The time passed while get the vm instance.
+  optional int32 get_vm_latency_millis = 10;
+
+  // Overall time used for setting schema including the binder latency
+  optional int32 total_latency_millis = 11;
+
+  // The type of persist operation.
+  optional int32 persist_type = 12;
+
+  // The latency of the native persist operation (excluding Java overhead) in milliseconds.
+  optional int32 native_latency_millis = 13;
+
+  // The latency of persisting the blob store in milliseconds.
+  optional int32 native_blob_store_persist_latency_millis = 14;
+
+  // The total latency of persisting the document store in milliseconds.
+  optional int32 native_document_store_total_persist_latency_millis = 15;
+
+  // The latency of persisting individual components of the document store in milliseconds.
+  optional int32 native_document_store_components_persist_latency_millis = 16;
+
+  // The latency of updating the document store checksum in milliseconds.
+  optional int32 native_document_store_checksum_update_latency_millis = 17;
+
+  // The latency of updating the document log checksum in milliseconds.
+  optional int32 native_document_log_checksum_update_latency_millis = 18;
+
+  // The latency of syncing document log data to disk in milliseconds.
+  optional int32 native_document_log_data_sync_latency_millis = 19;
+
+  // The latency of persisting the schema store in milliseconds.
+  optional int32 native_schema_store_persist_latency_millis = 20;
+
+  // The total latency of persisting all indexes in milliseconds.
+  optional int32 native_index_persist_latency_millis = 21;
+
+  // The latency of persisting the integer index in milliseconds.
+  optional int32 native_integer_index_persist_latency_millis = 22;
+
+  // The latency of persisting the qualified ID join index in milliseconds.
+  optional int32 native_qualified_id_join_index_persist_latency_millis = 23;
+
+  // The latency of persisting the embedding index in milliseconds.
+  optional int32 native_embedding_index_persist_latency_millis = 24;
+
+  // Time passed while the task is running in AppSearch without any waiting time.
+  optional int32 unblocked_appsearch_latency_millis = 25;
+
+  // The number of times that we called icing.
+  optional int32 num_icing_calls = 26;
 }

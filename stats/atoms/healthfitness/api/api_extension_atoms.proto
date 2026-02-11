@@ -56,13 +56,22 @@ extend Atom {
 
   optional HealthConnectDataBackupInvoked health_connect_data_backup_invoked = 1023 [(module) = "healthfitness"];
 
-  optional HealthConnectSettingsBackupInvoked health_connect_settings_backup_invoked = 1024 [(module) = "healthfitness"];
+  optional HealthConnectMetadataBackupInvoked health_connect_metadata_backup_invoked = 1024 [(module) = "healthfitness"];
 
   optional HealthConnectDataRestoreInvoked health_connect_data_restore_invoked = 1025 [(module) = "healthfitness"];
 
-  optional HealthConnectSettingsRestoreInvoked health_connect_settings_restore_invoked = 1026 [(module) = "healthfitness"];
+  optional HealthConnectMetadataRestoreInvoked health_connect_metadata_restore_invoked = 1026 [(module) = "healthfitness"];
 
   optional HealthConnectRestoreEligibilityChecked health_connect_restore_eligibility_checked = 1027 [(module) = "healthfitness"];
+
+  optional HealthConnectLatencyStats health_connect_latency_stats = 1140 [(module) = "healthfitness"];
+
+  optional HealthConnectRecordingMethodStats health_connect_recording_method_stats = 1157 [(module) = "healthfitness", (restriction_category) = RESTRICTION_DIAGNOSTIC];
+
+  optional HealthConnectDeviceInfoStats health_connect_device_info_stats = 1160 [(module) = "healthfitness", (restriction_category) = RESTRICTION_DIAGNOSTIC];
+
+  optional HealthConnectDataGranularityStats health_connect_data_granularity_stats = 1165 [(module) = "healthfitness"];
+  optional HealthConnectNativeTrackingStatsReported health_connect_native_tracking_stats_reported = 1167 [(module) = "healthfitness"];
 }
 
 // Track HealthDataService API operations.
@@ -236,9 +245,8 @@ message HealthConnectDataBackupInvoked {
 
   /**
    * Time taken between the start of the data backup and its conclusion.
-   * Deprecated as field cannot be populated with data at time of logging.
    */
-  optional int32 time_to_succeed_or_fail_millis = 2 [deprecated = true];
+  optional int32 time_to_succeed_or_fail_millis = 2;
 
   /**
    * Size of the data being backed up.
@@ -254,23 +262,23 @@ message HealthConnectDataBackupInvoked {
 }
 
 /**
- * Track when a Backup and Restore settings backup is invoked.
+ * Track when a Backup and Restore metadata backup is invoked.
  * Logged from:
  * packages/modules/HealthFitness/service/java/com/android/server/healthconnect/logging/BackupRestoreLogger.java
  *
  * Estimated Logging Rate:
  * Avg: 1 per device per day
  */
-message HealthConnectSettingsBackupInvoked {
+message HealthConnectMetadataBackupInvoked {
 
-  // Status of the settings backup (started/success/failure)
-  optional android.healthfitness.api.SettingsBackupStatus status = 1;
+  // Status of the metadata backup (started/success/failure)
+  optional android.healthfitness.api.MetadataBackupStatus status = 1;
 
-  // Time taken between the start of the settings backup and its conclusion.
+  // Time taken between the start of the metadata backup and its conclusion.
   optional int32 time_to_succeed_or_fail_millis = 2;
 
-  // Size of the settings being backed up.
-  optional int32 settings_size_kb = 3;
+  // Size of the metadata being backed up.
+  optional int32 metadata_size_kb = 3;
 }
 
 /**
@@ -303,23 +311,23 @@ message HealthConnectDataRestoreInvoked {
 }
 
 /**
- * Track when a Backup and Restore settings restore is invoked.
+ * Track when a Backup and Restore metadata restore is invoked.
  * Logged from:
  * packages/modules/HealthFitness/service/java/com/android/server/healthconnect/logging/BackupRestoreLogger.java
  *
  * Estimated Logging Rate:
  * Avg: <1 per device per day
  */
-message HealthConnectSettingsRestoreInvoked {
+message HealthConnectMetadataRestoreInvoked {
 
-  // Status of the settings restore (started/success/failure)
-  optional android.healthfitness.api.SettingsRestoreStatus status = 1;
+  // Status of the metadata restore (started/success/failure)
+  optional android.healthfitness.api.MetadataRestoreStatus status = 1;
 
-  // Time taken between the start of the settings restore and its conclusion.
+  // Time taken between the start of the metadata restore and its conclusion.
   optional int32 time_to_succeed_or_fail_millis = 2;
 
-  // Size of the settings being restored.
-  optional int32 settings_size_kb = 3;
+  // Size of the metadata being restored.
+  optional int32 metadata_size_kb = 3;
 }
 
 // Track when the eligibility of a Backup and Restore restore is checked.
@@ -439,4 +447,115 @@ message HealthConnectRestrictedEcosystemStats {
   // Enum telling which metric is being represented by the atom.
   optional android.healthfitness.api.MetricType metric_type = 4;
 
+}
+
+/**
+ * Latency stats for session data types per package
+ */
+message HealthConnectLatencyStats {
+
+  // Package name writing data.
+  optional string package_name = 1;
+
+  // Data type being written.
+  optional android.healthfitness.api.SessionDataType session_data_type = 2;
+
+  // Latency between activity insert and activity end time
+  optional int64 latency = 3;
+
+}
+
+/**
+ * Metrics for recording methods collected via PWW.
+ *
+ * Estimated Logging Rate:
+ * Peak: ~400 times per week per device (5 pkg * 20 types * 4 methods)
+ * Avg: ~20 times per week per device (1 pkg * 5 types * 4 methods)
+ */
+message HealthConnectRecordingMethodStats {
+  // The package name of the application that wrote the data.
+  optional string package_name = 1;
+
+  // The data type of the record in question.
+  optional android.healthfitness.api.DataType data_type = 2
+  [(field_restriction_option).health_connect = true];
+
+  // The specific recording method used to capture the record.
+  optional android.healthfitness.api.RecordingMethod recording_method = 3;
+}
+
+/**
+ * Metrics for device info collected via PWW.
+ *
+ * Estimated Logging Rate:
+ * Peak: ~100 times per week per device (5 pkg * 20 types)
+ * Avg: ~5 times per week per device (1 pkg * 5 types)
+ */
+message HealthConnectDeviceInfoStats {
+  // The package name of the application that wrote the data.
+  optional string package_name = 1;
+
+  // The data type of the records in question.
+  optional android.healthfitness.api.DataType data_type = 2
+  [(field_restriction_option).health_connect = true];
+
+  // Whether or not the records from the package of the type have manufacturer set
+  optional bool has_manufacturer = 3;
+
+  // Whether or not the records from the package of the type have device model set
+  optional bool has_model = 4;
+
+  // Whether or not the records from the package of the type have device type set
+  optional bool has_type = 5;
+}
+
+/**
+ * Metrics for Data Granularity of Non-Sensitive Series Data Type
+
+ * Estimated Logging Rate:
+ * Peak: ~60 times per week (5 pkg * 6 types * 2 boolean)
+ * Avg: ~12 times per week (1 pkg * 6 types * 2 boolean)
+ */
+message HealthConnectDataGranularityStats {
+
+  // Package name writing data.
+  optional string package_name = 1;
+
+  // Data type being written.
+  optional android.healthfitness.api.GranularityDataType granularity_data_type = 2;
+
+  // Average time gap between different records in milliseconds (round to closest long).
+  optional int64 granularity = 3;
+
+  // True when granularity being logged is during an active session i.e. while sleep or exercise
+  optional android.healthfitness.api.DataState data_state = 4;
+}
+
+/**
+ * Metrics for native tracking.
+ *
+ * Estimated Logging Rate: once per day.
+ * Logged from: packages/modules/HealthFitness/service/java/com/android/server/healthconnect/common/logging/DailyLoggingService.java
+ */
+message HealthConnectNativeTrackingStatsReported {
+  // Datatypes for which native tracking is currently active.
+  repeated android.healthfitness.api.NativeTrackingDataType native_data_types_active = 1;
+
+  // Datatypes for which the user has explicitly turned off native tracking.
+  repeated android.healthfitness.api.NativeTrackingDataType native_data_types_disabled = 2;
+
+  // Number of times a record has been written to disk this boot cycle.
+  optional int32 number_of_writes = 3;
+
+  // How many seconds have elapsed since the device booted.
+  optional int32 uptime_seconds = 4;
+
+  // The last error, if one occurred.
+  optional android.healthfitness.api.NativeTrackingErrorCode last_error_code = 5;
+
+  // Number of packages reading steps data.
+  optional int32 steps_readers_count = 6;
+
+  // Number of packages writing steps data.
+  optional int32 steps_writers_count = 7;
 }

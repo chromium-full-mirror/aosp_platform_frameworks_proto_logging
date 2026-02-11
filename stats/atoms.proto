@@ -258,7 +258,6 @@ message Atom {
         PhoneStateChanged phone_state_changed = 95 [(module) = "framework"];
         UserRestrictionChanged user_restriction_changed = 96;
         SettingsUIChanged settings_ui_changed = 97 [(module) = "settings"];
-        ConnectivityStateChanged connectivity_state_changed = 98 [(module) = "framework"];
         // TODO: service state change is very noisy shortly after boot, as well
         // as at other transitions - coming out of doze, device plugged in, etc.
         // Consider removing this if it becomes a problem
@@ -564,8 +563,8 @@ message Atom {
         BlobCommitted blob_committed = 298 [(module) = "framework"];
         BlobLeased blob_leased = 299 [(module) = "framework"];
         BlobOpened blob_opened = 300 [(module) = "framework"];
-        ContactsProviderStatusReported contacts_provider_status_reported = 301;
-        KeystoreKeyEventReported keystore_key_event_reported = 302;
+        ContactsProviderStatusReported contacts_provider_status_reported = 301 [(module) = "contactsprovider"];
+        KeystoreKeyEventReported keystore_key_event_reported = 302 [deprecated = true];
         NetworkTetheringReported  network_tethering_reported =
             303 [(module) = "network_tethering"];
         sysui.ImeTouchReported ime_touch_reported = 304 [(module) = "sysui"];
@@ -641,7 +640,7 @@ message Atom {
             [(module) = "framework"];
         AlarmBatchDelivered alarm_batch_delivered = 367 [(module) = "framework"];
         AlarmScheduled alarm_scheduled = 368 [(module) = "framework"];
-        CarWatchdogIoOveruseStatsReported car_watchdog_io_overuse_stats_reported = 369 [(module) = "car"];
+        CarWatchdogIoOveruseStatsReported car_watchdog_io_overuse_stats_reported = 369 [(module) = "car", (module) = "framework"];
         UserLevelHibernationStateChanged user_level_hibernation_state_changed = 370 [(module) = "framework"];
         AppSearchInitializeStatsReported app_search_initialize_stats_reported = 371 [(module) = "appsearch"];
         AppSearchQueryStatsReported app_search_query_stats_reported = 372 [(module) = "appsearch"];
@@ -1235,7 +1234,7 @@ message Atom {
     extensions 898; // SearchDataExtractionDetailsReported search_data_extraction_details_reported
     extensions 899; // EmbeddedPhotopickerInfoReported embedded_photopicker_info_reported
     extensions 900; // CameraFeatureCombinationQueryEvent camera_feature_combination_query_event
-    extensions 901; // MicroXRDeviceBootCompleteReported microxr_device_boot_complete_reported
+    extensions 901; // MicroXrDeviceBootCompleteReported micro_xr_device_boot_complete_reported
     extensions 902; // AdServicesCobaltLoggerEventReported ad_services_cobalt_logger_event_reported
     extensions 903; // AdServicesCobaltPeriodicJobEventReported ad_services_cobalt_periodic_job_event_reported
     extensions 904; // A2dpSessionReported a2dp_session_reported
@@ -1354,9 +1353,9 @@ message Atom {
     extensions 1021; // HearingDeviceActiveEventReported hearing_device_active_event_reported
     extensions 1022; // Reserved for b/377302168
     extensions 1023; // HealthConnectDataBackupInvoked health_connect_data_backup_invoked
-    extensions 1024; // HealthConnectSettingsBackupInvoked health_connect_settings_backup_invoked
+    extensions 1024; // HealthConnectMetadataBackupInvoked health_connect_metadata_backup_invoked
     extensions 1025; // HealthConnectDataRestoreInvoked health_connect_data_restore_invoked
-    extensions 1026; // HealthConnectSettingsRestoreInvoked health_connect_settings_restore_invoked
+    extensions 1026; // HealthConnectMetadataRestoreInvoked health_connect_metadata_restore_invoked
     extensions 1027; // HealthConnectRestoreEligibilityChecked health_connect_restore_eligibility_checked
     extensions 1028; // BroadcastProcessed broadcast_processed
     extensions 1029; // ZramSetupExecuted zram_setup_executed
@@ -1449,6 +1448,76 @@ message Atom {
     extensions 1116; // PrivateSpaceAddButtonEvent private_space_add_button_event
     extensions 1117; // PrivateSpaceMoveContentEvent private_space_move_content_event
     extensions 1118; // AndroidGraphicsBitmapAllocationSnapshot android_graphics_bitmap_allocation_snapshot
+    extensions 1119; // AmbientCueEventReported ambient_cue_event_reported
+    extensions 1120; // ProfilingRequest profiling_request
+    extensions 1121; // ProfilingStopped profiling_stopped
+    extensions 1122; // ProfilingResultCallbackSent profiling_result_callback_sent
+    extensions 1123; // ProfilingTriggerRegister profiling_trigger_register
+    extensions 1124; // ProfilingTriggerSent profiling_trigger_sent
+    extensions 1125; // ProfilingBackgroundTraceState profiling_background_trace_state
+    extensions 1126; // ProfilingGlobalListenerRegister profiling_global_listener_register
+    extensions 1127; // AppSearchVmInitializationStatsReported app_search_vm_initialization_stats_reported
+    extensions 1128; // WifiPeriodicScanReport wifi_periodic_scan_report
+    extensions 1129; // PackageChangedBroadcastReported package_changed_broadcast_reported
+    extensions 1130; // PhotopickerSearchBarDisplayed photopicker_search_bar_displayed
+    extensions 1131; // CoreNetworkingCriticalCountsEventOccurred core_networking_critical_counts_event_occurred
+    extensions 1132; // WearNotificationEventReported wear_notification_event_reported
+    extensions 1133; // WearNotificationMetadataReported wear_notification_metadata_reported
+    extensions 1134; // DisplayCompatRestartMenuEventReported display_compat_restart_menu_event_reported
+    extensions 1135; // PackageManagerCacheInvalidationReported package_manager_cache_invalidation_reported
+    extensions 1136; // SmsOtpRedacted sms_otp_redacted;
+    extensions 1137; // SmsOtp sms_otp_redacted;
+    extensions 1138; // ConnectivityPermissionChangeListenerLatencyReported connectivity_permission_change_listener_latency_reported
+    extensions 1139; // WearNetworkStateChanged wear_network_state_changed
+    extensions 1140; // HealthConnectLatencyStats health_connect_latency_stats
+    extensions 1141; // AdvancedProtectionUsbNotificationDisplayed advanced_protection_usb_notification_displayed
+    extensions 1142; // RoutingChangeReported routing_change_reported
+    extensions 1143; // CertificateBlocklistBlockReported certificate_blocklist_block_reported
+    extensions 1144; // WsVisibleTileOutdated ws_visible_tile_outdated
+    extensions 1145; // CaptivePortalLoginReported captive_portal_login_reported
+    extensions 1146; // BluetoothOppLauncherCreated bluetooth_opp_launcher_created
+    extensions 1147; // BluetoothOppShareStatusCompleteReported bluetooth_opp_share_status_complete_reported
+    extensions 1148; // WifiQosPoliciesFromAccessPointRequested wifi_qos_policies_from_access_point_requested
+    extensions 1149; // DisplayEventCallbackOccurred display_event_callback_occurred
+    extensions 1150; // FsckFailedReported fsck_failed_reported
+    extensions 1151; // CgroupMemoryBreachReported cgroup_memory_breach_reported
+    extensions 1152; // GetOrCreateSkSecretFailedReported get_or_create_sk_secret_failed_reported
+    extensions 1153; // AppSearchPersistToDiskStatsReported app_search_persist_to_disk_stats_reported
+    extensions 1154; // BiometricPromptStarted biometric_prompt_started
+    extensions 1155; // BiometricPromptEvent biometric_prompt_event
+    extensions 1156; // BiometricPromptEnded biometric_prompt_ended
+    extensions 1157; // HealthConnectRecordingMethodStats health_connect_recording_method_stats
+    extensions 1158; // WifiQosPoliciesFromApplicationRequested wifi_qos_policies_from_application_requested
+    extensions 1159; // PsiMonitorFailedReported psi_monitor_failed_reported
+    extensions 1160; // HealthConnectDeviceInfoStats health_connect_device_info_stats
+    extensions 1161; // DisplayOffloadStateChanged display_offload_state_changed
+    extensions 1162; // DisplayOffloadTransitionReported display_offload_transition_reported
+    extensions 1163; // DisplayOffloadCycleStats display_offload_cycle_stats
+    extensions 1164; // DisplayOffloadSessionStats display_offload_session_stats
+    extensions 1165; // HealthConnectDataGranularityStats health_connect_data_granularity_stats
+    extensions 1166; // SoftApInfoChanged soft_ap_info_changed
+    extensions 1167; // HealthConnectNativeTrackingStatsReported health_connect_native_tracking_stats_reported
+    extensions 1168; // RouteListingPreferenceUpdated route_listing_preference_updated
+    extensions 1169; // BluetoothEnergyMonitorReported bluetooth_energy_monitor_reported
+    extensions 1170; // BluetoothRFStatsReported bluetooth_rf_stats_reported
+    extensions 1171; // InitAppScanReported init_app_scan_reported
+    extensions 1172; // SensitiveAppLockEventReported sensitive_app_lock_event_reported
+    extensions 1173; // CustomVibrationPatternReported custom_vibration_pattern_reported
+    extensions 1174; // DisplayInfoChanged display_info_changed
+    extensions 1175; // WidgetInteractionEvent widget_interaction_event
+    extensions 1176; // VcnGatewayConnectionStateChanged vcn_gateway_connection_state_changed
+    extensions 1177; // VcnNetworkStateChanged vcn_network_state_changed
+    extensions 1178; // VcnUnderlyingNetworksStateChanged vcn_underlying_networks_state_changed
+    extensions 1179; // RuntimeUnsafeDclReported runtime_unsafe_dcl_reported
+    extensions 1180; // DeviceSuggestionsInteractionReported device_suggestions_interaction_reported
+    extensions 1181; // CarDataSubscriptionEventReported car_data_subscription_event_reported
+    extensions 1182; // MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed
+    extensions 1183; // MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred
+    extensions 1184; // ExternalDisplaySettingsChanged external_display_settings_changed
+    extensions 1185; // DisabledLauncherActivityUidsReported disabled_launcher_activity_uids_reported
+    extensions 1186; // BindServiceLockedWithBalFlagsUidsReported bind_service_locked_with_bal_flags_uids_reported
+    extensions 1187; // CellbroadcastUxReported cellbroadcast_ux_reported
+    extensions 1188; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1611,8 +1680,8 @@ message Atom {
                 (truncate_timestamp) = true];
         MediaCapabilities media_capabilities = 10130 [(module) = "framework"];
         CarWatchdogSystemIoUsageSummary car_watchdog_system_io_usage_summary =
-            10131 [(module) = "car"];
-        CarWatchdogUidIoUsageSummary car_watchdog_uid_io_usage_summary = 10132 [(module) = "car"];
+            10131 [(module) = "car", (module) = "framework"];
+        CarWatchdogUidIoUsageSummary car_watchdog_uid_io_usage_summary = 10132 [(module) = "car", (module) = "framework"];
         ImsRegistrationFeatureTagStats ims_registration_feature_tag_stats =
                 10133 [(module) = "telephony"];
         RcsClientProvisioningStats rcs_client_provisioning_stats =
@@ -1740,12 +1809,19 @@ message Atom {
     extensions 10243; // CallSequencingOperationStats call_sequencing_operation_stats
     extensions 10244; // DeviceLockPotentialBypassSnapshot device_lock_potential_bypass_snapshot
     extensions 10245; // BatteryLife battery_life
+    extensions 10246; // FullBatteryDesignCapacity full_battery_design_capacity
+    extensions 10247; // SatisfiedByLocalNetworkRequests satisfied_by_local_network_requests
+    extensions 10248; // Keystore2KeysPerUid keystore2_keys_per_uid
+    extensions 10249; // EthernetBytesTransfer ethernet_bytes_transfer
+    extensions 10250; // SatelliteBytesTransfer satellite_bytes_transfer
+    extensions 10251; // MemcgMemorySnapshot memcg_memory_snapshot
+    extensions 10252; // MemcgMemoryHighWaterMarkSnapshot memcg_memory_high_water_mark_snapshot
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
     // Field numbers 100,000 - 199,999 are reserved for non-AOSP (e.g. OEMs) to use.
     // Field numbers 200,000 and above are reserved for future use; do not use them at all.
-    reserved 54, 58, 83, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
+    reserved 54, 58, 83, 98, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
 }
 
 /*
@@ -2342,6 +2418,8 @@ message WifiDisconnectReported {
         DISCONNECT_NEW_CONNECTION_OTHERS = 10024;
         // Wi-Fi 7 is enabled or disabled for this network
         DISCONNECT_NETWORK_WIFI7_TOGGLED = 10025;
+        // Firmware alert triggered recently for this network
+        DISCONNECT_FIRMWARE_ALERT = 10026;
     }
 
     // How long the session lasted from successful connection to disconnect.
@@ -2384,6 +2462,10 @@ message WifiDisconnectReported {
 
     // uid of the caller who initiated this connection
     optional int32 connection_uid = 14 [(is_uid) = true];
+
+    // Error code reported by the firmware alert
+    // Only applicable when the failure code is DISCONNECT_FIRMWARE_ALERT
+    optional int32 firmware_alert_reason = 15;
 }
 
 /**
@@ -4322,6 +4404,10 @@ message BluetoothQualityReportReported {
     // Buffer underflow count (in byte) since last event
     // Original type: uint32_t
     optional int64 buffer_underflow_bytes = 19;
+    // Identifier for the remote device/metric id
+    // Default: 0 if the device's metric id is unknown.
+    // Original type: uint32_t
+    optional int32 metric_id = 20;
 }
 
 /**
@@ -5065,6 +5151,9 @@ message ThermalThrottlingSeverityStateChanged {
     (state_field_option).exclusive_state = true,
     (state_field_option).nested = false
   ];
+
+  // Previous severity of the throttling, see enum definition.
+  optional android.os.ThrottlingSeverityEnum prev_severity = 5;
 }
 
 /**
@@ -6325,6 +6414,16 @@ message LmkKillOccurred {
         LOW_FILECACHE_AFTER_THRASHING = 8;
         LOW_MEM = 9;
         DIRECT_RECL_STUCK = 10;
+        VENDOR_KILL_REASON1 = 1000;
+        VENDOR_KILL_REASON2 = 1001;
+        VENDOR_KILL_REASON3 = 1002;
+        VENDOR_KILL_REASON4 = 1003;
+        VENDOR_KILL_REASON5 = 1004;
+        VENDOR_KILL_REASON6 = 1005;
+        VENDOR_KILL_REASON7 = 1006;
+        VENDOR_KILL_REASON8 = 1007;
+        VENDOR_KILL_REASON9 = 1008;
+        VENDOR_KILL_REASON10 = 1009;
     }
 
     // The uid if available. -1 means not available.
@@ -7109,23 +7208,6 @@ message ExternalStorageInfo {
     optional VolumeType volume_type = 2;
     // Total size of the sd card in bytes.
     optional int64 size_bytes = 3;
-}
-
-/*
- * Logs when a connection becomes available and lost.
- * Logged in StatsCompanionService.java
- */
-message ConnectivityStateChanged {
-  // Id of the network.
-  optional int32 net_id = 1;
-
-  enum State {
-    UNKNOWN = 0;
-    CONNECTED = 1;
-    DISCONNECTED = 2;
-  }
-  // Connected state of a network.
-  optional State state = 2;
 }
 
 /**
@@ -8130,14 +8212,23 @@ message UIInteractionFrameInfoReported {
     // Number of frames rendered during the interaction.
     optional int64 total_frames = 2;
 
+    // Total animation time for the interaction.
+    optional int64 total_animation_time_nanos = 10;
+
     // Number of frames that were skipped in rendering during the interaction.
     optional int64 missed_frames = 3;
 
     // Number of frames that were missed in Surface Flinger during the interaction.
     optional int64 sf_missed_frames = 5;
 
+    // Weighted number of janks in Surface Flinger during the interaction.
+    optional float sf_weighted_jank = 11;
+
     // Number of frames that were missed in the app during the interaction.
     optional int64 app_missed_frames = 6;
+
+    // Weighted number of janks in the app during the interaction.
+    optional float app_weighted_jank = 12;
 
     // Maximum time it took to render a single frame during the interaction.
     optional int64 max_frame_time_nanos = 4;
@@ -8684,6 +8775,8 @@ message ProcessMemoryState {
  * and for selected native processes.
  *
  * Pulling this atom resets high-water mark counters for all processes.
+ *
+ * Next tag: 6
  */
 message ProcessMemoryHighWaterMark {
     // The uid if available. -1 means not available.
@@ -8701,6 +8794,10 @@ message ProcessMemoryHighWaterMark {
     // RSS high-water mark. Peak RSS usage of the process. Read from the VmHWM field in
     // /proc/PID/status.
     optional int32 rss_high_water_mark_in_kilobytes = 4;
+
+    // High-water mark counter for DMA buffer memory. In other words, the
+    // maximum value of dmabuf_rss over the lifetime of the process.
+    optional int32 dmabuf_rss_high_water_mark_kilobytes = 5;
 }
 
 /*
@@ -8708,6 +8805,8 @@ message ProcessMemoryHighWaterMark {
  *
  * Pulled from StatsCompanionService for all managed processes (from ActivityManagerService)
  * and for selected native processes.
+ *
+ * Next tag: 15
  */
 message ProcessMemorySnapshot {
     // The uid if available. -1 means not available.
@@ -8761,6 +8860,9 @@ message ProcessMemorySnapshot {
     // since it's born.
     // See the available types in HostingComponentType in AppProtoEnums.
     optional int32 historical_hosting_component_types = 13;
+
+    // Sum of all DMA buffer sizes referenced by a process.
+    optional int32 dmabuf_rss_kilobytes = 14;
 }
 
 /*
@@ -10420,6 +10522,9 @@ message NetworkNsdReported {
 
   // The random number between 0 ~ 999 for sampling
   optional int32 random_number = 16;
+
+  // UID uses the NSD functions.
+  optional int32 uid = 17 [(is_uid) = true];
 }
 
 /**
@@ -10666,6 +10771,14 @@ message NetworkIpProvisioningReported {
 
     // Check which IPv6 provisioning mode is used for current connection
     optional android.stats.connectivity.Ipv6ProvisioningMode ipv6_provisioning_mode = 8;
+
+    // The event count of ignoring the organic NUD failure within the IP provisioning
+    // life cycle.
+    optional int32 ignore_nud_failure_count = 9;
+
+    // The event count of querying the NUD failure from database within the IP provisioning
+    // life cycle.
+    optional int32 query_nud_failure_count = 10;
 }
 
 /**
@@ -13163,12 +13276,31 @@ message GrantPermissionsActivityButtonActions {
     // Target SDK of the package
     optional int32 target_sdk = 7;
 
-    // Selected precision of the location permission - bit flags indicate which
-    // locations were chosen
+    // A bitmask indicating the final location precision chosen in the permission dialog.
+    // This will be the same as the initial precision if the user made no changes.
     optional int32 selected_precision = 8;
 
     // Whether Permission Rationale was shown on grant permission activity
     optional bool permission_rationale_shown = 9;
+
+    // The initial/default location precision selected in the permission dialog.
+    optional int32 initial_precision = 10;
+
+    // The type of location prompt shown to the user. This is only relevant for location
+    // permissions.
+    enum LocationPromptType {
+        UNKNOWN = 0;
+        BOTH_PRECISIONS = 1;
+        COARSE_ONLY = 2;
+        FINE_ONLY = 3;
+     }
+
+    // This is only relevant for location permissions.
+    optional LocationPromptType location_prompt_type = 11;
+
+    // Whether the user has clicked on the accuracy buttons in the location permission dialog.
+    // This is only relevant for location permissions.
+    optional bool is_precision_button_clicked = 12;
 }
 
 /**
@@ -13746,7 +13878,7 @@ message RebootEscrowRebootReported {
 /**
  * Logs stats for AppSearch function calls
  *
- * Next tag: 14
+ * Next tag: 28
  */
 message AppSearchCallStatsReported {
     // The sampling interval for this specific type of stats
@@ -13797,12 +13929,56 @@ message AppSearchCallStatsReported {
 
     // The wall-clock timestamp in milliseconds since the previous request.
     optional int64 time_since_previous_request_millis = 13;
+
+    // The total latency for creating or waiting the user executor.
+    optional int64 executor_acquisition_latency_millis = 14;
+
+    // The time that the API call was first received.
+    repeated int64 last_n_time_millis = 15;
+
+    // Type of the function call value is in sync with
+    // frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/external/localstorage/stats/CallStats.java
+    repeated int32 last_n_call_type = 16;
+
+    // Package UID of the application.
+    repeated int32 last_n_uid = 17 [(is_uid) = true];
+
+    // Hash of the database name within AppSearch.
+    repeated int32 last_n_database = 18;
+
+    // Needs to be sync with AppSearchResult#ResultCode in
+    // packages/modules/AppSearch/framework/java/external/android/app/appsearch/AppSearchResult.java
+    repeated int32 last_n_status_code = 19;
+
+    // Overall time used for setting schema including the binder latency
+    repeated int32 last_n_total_latency_millis = 20;
+
+    // The type of persist operation.
+    repeated int32 last_n_on_executor_latency_millis = 21;
+
+    // The last write operation call type.
+    optional int32 last_blocking_operation = 22;
+
+    // The latency for last write operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 23;
+
+    // The time passed while waiting to acquire the lock during Java function calls
+    optional int32 java_lock_acquisition_latency_millis = 24;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 25;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 26;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 27;
 }
 
 /**
  * Logs detailed stats for putting a single document in AppSearch
  *
- * Next tag: 19
+ * Next tag: 25
  */
 message AppSearchPutDocumentStatsReported {
     // The sampling interval for this specific type of stats
@@ -13867,12 +14043,31 @@ message AppSearchPutDocumentStatsReported {
 
     // Time used to index all embeddings in the document.
     optional int32 embedding_index_latency_millis = 18;
+
+    // The last blocking operation call type.
+    optional int32 last_blocking_operation = 19;
+
+    // The latency for last blocking operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 20;
+
+    // The time passed while waiting to acquire the lock during Java function calls
+    optional int32 java_lock_acquisition_latency_millis = 21;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 22;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 23;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 24;
+
 }
 
 /**
  * Logs detailed stats for AppSearch Initialize
  *
- * Next tag: 28
+ * Next tag: 31
  */
 message AppSearchInitializeStatsReported {
     // The sampling interval for this specific type of stats
@@ -13967,12 +14162,21 @@ message AppSearchInitializeStatsReported {
 
     // Number of documents that failed to be reindexed during index restoration.
     optional int32  native_num_failed_reindexed_documents = 27;
+
+    // The time passed while waiting to acquire the lock during Java function calls
+    optional int32 java_lock_acquisition_latency_millis = 28;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 29;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 30;
 }
 
 /**
  * Logs detailed stats for querying in AppSearch
  *
- * Next tag: 61
+ * Next tag: 70
  */
 message AppSearchQueryStatsReported {
     // The sampling interval for this specific type of stats
@@ -14174,12 +14378,41 @@ message AppSearchQueryStatsReported {
     // Number of result states being force-evicted from ResultStateManager due to
     // budget limit. This doesn't include expired or invalidated states.
     optional int32 num_result_states_evicted = 60;
+
+    // The last blocking operation call type.
+    optional int32 last_blocking_operation = 61;
+
+    // The latency for last blocking operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 62;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 63;
+
+    // The overall time used for the first native search call.
+    optional int32 first_native_call_latency_millis = 64;
+
+    // The actual number of results returned in the current page.
+    optional int32 additional_pages_returned_result_count = 65;
+
+    // The number of additional pages retrieved after the first one if it did not return enough
+    // results.
+    optional int32 additional_page_count = 66;
+
+    // The overall time used for retrieving additional pages if the first page did not return enough
+    // results.
+    optional int32 additional_page_retrieval_latency_millis = 67;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 68;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 69;
 }
 
 /**
  * Logs detailed stats for remove in AppSearch
  *
- * Next tag: 17
+ * Next tag: 22
  */
 message AppSearchRemoveStatsReported {
     // The sampling interval for this specific type of stats
@@ -14238,6 +14471,24 @@ message AppSearchRemoveStatsReported {
 
     // Time used to delete each document.
     optional int32 document_removal_latency_ms = 16;
+
+    // The last blocking operation call type.
+    optional int32 last_blocking_operation = 17;
+
+    // The latency for last blocking operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 18;
+
+    // The time passed while waiting to acquire the lock during Java function calls
+    optional int32 java_lock_acquisition_latency_millis = 19;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 20;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 21;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 22;
 }
 
 /**
@@ -14246,7 +14497,7 @@ message AppSearchRemoveStatsReported {
  * stats pushed from:
  *   frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/AppSearchManagerService.java
  *
- * Next tag: 18
+ * Next tag: 24
  */
 message AppSearchOptimizeStatsReported {
     // The sampling interval for this specific type of stats
@@ -14306,6 +14557,24 @@ message AppSearchOptimizeStatsReported {
 
     //Number of namespaces deleted.
     optional int32 num_deleted_namespaces = 17;
+
+    // The last blocking operation call type.
+    optional int32 last_blocking_operation = 18;
+
+    // The latency for last blocking operation which hold the write lock in milliseconds.
+    optional int32 last_blocking_operation_latency_millis = 19;
+
+    // The time passed while waiting to acquire the lock during Java function calls
+    optional int32 java_lock_acquisition_latency_millis = 20;
+
+    // The time passed while get the vm instance.
+    optional int32 get_vm_latency_millis = 21;
+
+    // Time passed while the task is running in AppSearch without any waiting time.
+    optional int32 unblocked_appsearch_latency_millis = 22;
+
+    // The number of times that we called icing.
+    optional int32 num_icing_calls = 23;
 }
 
 // Reports information in external/icing/proto/icing/proto/storage.proto#DocumentStorageInfoProto
@@ -14458,7 +14727,7 @@ message AppSearchStorageInfo {
  * Reported from:
  *   packages/modules/AppSearch/service/java/com/android/server/appsearch/contactsindexer/ContactsIndexerManagerService.java
  *
- * Next tag: 18
+ * Next tag: 19
  */
 message ContactsIndexerUpdateStatsReported {
     enum UpdateType {
@@ -14526,6 +14795,10 @@ message ContactsIndexerUpdateStatsReported {
     // last_contacted_update_timestamp_millis. If the fields do not match, then we
     // were unexpectedly not synced up with CP2 at the time of the update.
     optional int64 previous_last_contact_updated_timestamp_millis = 17;
+
+    // Flag indicating if Emergency Update has been triggered for a Contacts Indexer User Instance.
+    // This field is meant to be false until a Force Update is manually triggered
+    optional bool force_update_triggered = 18;
 }
 
 /**
@@ -15090,7 +15363,7 @@ message PerfettoUploaded {
     // "PERFETTO_CMD" prefix to make clear they are specific to perfetto_cmd.
     // This state exists because of legacy reasons (i.e. these values existed
     // before go/perfetto-monitoring was a thing).
-    // Next id: 60.
+    // Next id: 63.
     enum Event {
         PERFETTO_UNDEFINED = 0;
 
@@ -15145,6 +15418,15 @@ message PerfettoUploaded {
         PERFETTO_TRACED_ENABLE_TRACING_INVALID_TRIGGER_MODE = 52;
         PERFETTO_TRACED_ENABLE_TRACING_INVALID_BR_FILENAME = 54;
         PERFETTO_TRACED_ENABLE_TRACING_FAILED_SESSION_SEMAPHORE_CHECK = 57;
+
+        // Priority boost inside traced.
+        PERFETTO_TRACED_ENABLE_PRIORITY_BOOST_NO_CAPABILITY = 60;
+        PERFETTO_TRACED_ENABLE_PRIORITY_BOOST_INVALID_CONFIG = 61;
+        PERFETTO_TRACED_ENABLE_PRIORITY_BOOST_OTHER_ERROR = 62;
+
+        // Exclusive session inside traced.
+        PERFETTO_TRACED_ENABLE_TRACING_EXCLUSIVE_SESSION_REJECTED = 63;
+        PERFETTO_TRACED_ENABLE_TRACING_EXCLUSIVE_SESSION_NOT_ALLOWED = 64;
 
         // Checkpoints inside perfetto_cmd after tracing has finished.
         PERFETTO_ON_TRACING_DISABLED = 4;
@@ -15874,6 +16156,48 @@ message ContactsProviderStatusReported {
         DANGLING_CONTACTS_CLEANUP_TASK = 1;
     }
 
+    // Indicates the inferred origin of the data for the account associated with an operation.
+    // See ContactsContract.Settings.AccountAttributes.
+    enum AccountDataOrigin {
+        ACCOUNT_DATA_ORIGIN_UNSPECIFIED = 0;
+        // The account matches the local account returned by
+        // ContactsContract.RawContacts.getLocalAccount*
+        ACCOUNT_DATA_ORIGIN_LOCAL = 1;
+        // The account exists in the accounts returned by
+        // ContactsContract.SimContacts.getSimAccounts and has ADN_EF_TYPE
+        ACCOUNT_DATA_ORIGIN_SIM_ADN = 2;
+        // The account exists in the accounts returned by AccountManager.getAccounts
+        ACCOUNT_DATA_ORIGIN_CLOUD = 4;
+        // The account exists in the accounts returned by
+        // ContactsContract.SimContacts.getSimAccounts and has FDN_EF_TYPE. This is 258 so
+        // that for each of the SIM cases the second bit is set.
+        ACCOUNT_DATA_ORIGIN_SIM_FDN = 258;
+        // The account exists in the accounts returned by
+        // ContactsContract.SimContacts.getSimAccounts and has SDN_EF_TYPE. This is 514 so
+        // that for each of the SIM cases the second bit is set.
+        ACCOUNT_DATA_ORIGIN_SIM_SDN = 514;
+    }
+
+    // Specifies whether the calling package owns the account type of the account associated with an
+    // operation.
+    enum CallerAccountTypeOwnership {
+        CALLER_ACCOUNT_TYPE_OWNERSHIP_UNSPECIFIED = 0;
+        // The calling package is the one that declares the authenticator for the account type.
+        CALLER_ACCOUNT_TYPE_OWNERSHIP_OWNED = 1;
+        // The calling package does not declare the authenticator for the account type.
+        CALLER_ACCOUNT_TYPE_OWNERSHIP_NOT_OWNED = 2;
+    }
+
+    // Information about the sync adapter of the account associated with an operation.
+    enum AccountSyncMode {
+        ACCOUNT_SYNC_MODE_UNSPECIFIED = 0;
+        // There is a sync adapter for the account type but it doesn't declare
+        // supportsUploading=true
+        ACCOUNT_SYNC_MODE_DOWN_ONLY = 1;
+        // There is a sync adapter for the account type and it declares supportsUploading=true
+        ACCOUNT_SYNC_MODE_BIDIRECTIONAL = 2;
+    }
+
     optional ApiType api_type = 1;
     // Defined in
     // packages/providers/ContactsProvider/src/com/android/providers/contacts/ContactsProvider2.java
@@ -15890,6 +16214,21 @@ message ContactsProviderStatusReported {
     // profile cases.)
     // For GAL_CALL, it's the GAL provider UID.
     optional int32 uid = 9 [(is_uid) = true];
+
+    // The account type that the data is associated with. Currently this is only included for
+    // raw contact inserts.
+    optional string account_type = 10;
+    // Indicates the inferred origin of the data account associated with an operation. Currently
+    // this is only included for raw contact inserts.
+    optional AccountDataOrigin account_data_origin = 11;
+    // The value of ContactsContract.DefaultAccount.getDefaultAccountForNewContacts at the time of a
+    // raw contact insert. This will be one of the
+    // ContactsContract.DefaultAccount.DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_* values.
+    optional int32 default_account_state = 12;
+    // Whether caller owns the account type for the operation or not.
+    optional CallerAccountTypeOwnership caller_account_type_ownership = 13;
+    // The sync adapter mode for the account of the operation's data .
+    optional AccountSyncMode account_sync_mode = 14;
 }
 
 /**
@@ -15970,6 +16309,7 @@ message AppFreezeChanged {
         UFR_OOM_ADJ_FOLLOW_UP = 30;
         UFR_OOM_ADJ_RECONFIGURATION = 31;
         UFR_OOM_ADJ_REASON_SERVICE_BINDER_CALL = 32;
+        UFR_OOM_ADJ_REASON_BATCH_UPDATE_REQUEST = 33;
     }
 
     optional UnfreezeReason unfreeze_reason_v2 = 6;
@@ -16290,6 +16630,9 @@ message SimSlotState {
 
     // Number of active slots using Multiple Enabled Profiles in the device.
     optional int32 active_mep_slot_count = 5;
+
+    // Number of eSIM slots in the device.
+    optional int32 esim_slot_count = 6;
 }
 
 /**
@@ -17220,6 +17563,10 @@ message SharesheetStarted {
     optional int32 num_provided_custom_actions = 10;
     // True if the calling app has provided an action for share modification.
     optional bool modify_share_action_provided = 11;
+    // True if the Chooser was launched in the interactive mode.
+    optional bool is_interactive_mode = 12;
+    // True if the text toggle is shown (go/screenshot-app-metadata).
+    optional bool is_text_toggle_shown = 13;
 }
 
 /**
@@ -17240,6 +17587,8 @@ message RankingSelected {
     optional int32 position_picked = 4;
     // Whether the selected target is pinned.
     optional bool is_pinned = 5;
+    // Whether extra text was included when sharing file/image.
+    optional bool included_extra_text_when_sharing_file = 6;
 }
 
 /**
@@ -17455,9 +17804,9 @@ message UserInfo {
  *     frameworks/base/services/core/java/com/android/server/pm/UserManagerService.java
  */
 message MultiUserInfo {
-    // Maximum users supported on the device
+    // Maximum regular switchable users supported on the device (switchable criterion since 2025).
     optional int32 max_supported_users = 1;
-    // Whether multi user setting is on.
+    // Whether multiple switchable users are supported.
     optional bool multi_user_setting_on = 2;
     // Whether device supports multiuser and owner have no restriction in adding users.
     optional bool supports_adding_full_users = 3;
@@ -18274,6 +18623,8 @@ message MediametricsAudioTrackStatusReported {
 }
 
 /**
+ * Deprecated in Android S. Use the Keystore2.* atoms on S+.
+ *
  * Logs: i) creation of different types of cryptographic keys in the keystore,
  * ii) operations performed using the keys,
  * iii) attestation of the keys
@@ -20836,6 +21187,7 @@ message AlarmScheduled {
     optional bool is_rtc = 8;
     // The state of the callingUid, from frameworks/proto_logging/stats/enums/app_shared/app_enums.proto.
     optional android.app.ProcessStateEnum calling_process_state = 9;
+    optional bool is_listener = 10;
 }
 
 /**
@@ -23299,7 +23651,7 @@ message CdmAssociationAction {
         REMOVED = 2;
     }
 
-    enum DeviceProfile{
+    enum DeviceProfile {
         DEVICE_PROFILE_NULL = 0;
         DEVICE_PROFILE_WATCH = 1;
         DEVICE_PROFILE_APP_STREAMING = 2;
@@ -23309,6 +23661,7 @@ message CdmAssociationAction {
         DEVICE_PROFILE_NEARBY_DEVICE_STREAMING = 6;
         DEVICE_PROFILE_VIRTUAL_DEVICE = 7;
         DEVICE_PROFILE_WEARABLE_SENSING = 8;
+        DEVICE_PROFILE_FITNESS_TRACKER = 9;
     }
 
     // Action taken on the CDM association been created by companion apps.
@@ -24132,6 +24485,12 @@ message DisplayBrightnessChanged {
 
     // Whether low power mode is enabled.
     optional bool low_power_mode_enabled= 25;
+
+    // A categorized ambient light value, designed for scenarios needing discrete light levels (e.g., display adjustments).
+    optional android.display.LuxBucketEnum lux_bucket = 26;
+
+    // Direction of a display brightness adjustment, determined by comparing current and initial brightness in nits.
+    optional android.display.BrightnessDirectionEnum brightness_direction = 27;
 }
 
 // Logs daily ambient brightness stats.

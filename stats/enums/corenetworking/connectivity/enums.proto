@@ -122,6 +122,13 @@ enum TerribleErrorType {
   TYPE_TETHER_WIFI_TYPE_MISMATCH = 12;
   // Indicate WiFi P2P tethering was enabled with an interface name that maps to a different type.
   TYPE_TETHER_WIFIP2P_TYPE_MISMATCH = 13;
+  // Indicate Wi-Fi report firmware support APF version 0.
+  TYPE_WIFI_REPORT_APF_VERSION_ZERO = 14;
+  // Indicate BPF shim not initialized, it should be kernel uapi bug mentioned in b/438099891.
+  TYPE_BPF_COORDINATOR_SHIM_INIT_ERROR = 15;
+  // Indicate an unexpected reflection error occurred in specifier redaction methods (e.g.
+  // redact(long) and getApplicationRedactions()).
+  TYPE_SPECIFIER_REDACTION_REFLECTION_ERROR = 16;
 }
 
 // Type of critical bytes event.
@@ -134,4 +141,27 @@ enum CriticalBytesEventType {
    */
   CRITICAL_BYTES_EVENT_TYPE_SATELLITE_COARSE_TX_USAGE = 1;
   CRITICAL_BYTES_EVENT_TYPE_SATELLITE_COARSE_RX_USAGE = 2;
+}
+
+// Type of critical counts event.
+enum CriticalCountsEventType {
+  CRITICAL_COUNTS_EVENT_TYPE_UNKNOWN = 0;
+  // Counts the number of requests when a local network is satisfied by requests in a rematch.
+  CRITICAL_COUNTS_EVENT_TYPE_SATISFIED_BY_LOCAL_NETWORK = 1;
+  // Counts QUIC connection closures when a UID loses network access.
+  CRITICAL_COUNTS_EVENT_TYPE_QUIC_CONNECTION_CLOSE_LOST_ACCESS = 2;
+  // Counts QUIC connection closures when the socket is destroyed.
+  CRITICAL_COUNTS_EVENT_TYPE_QUIC_CONNECTION_CLOSE_SOCKET_DESTROY = 3;
+}
+
+// Type of NetworkRequest. See android.net.NetworkRequest.
+enum NetworkRequestType {
+    NETWORK_REQUEST_TYPE_UNSPECIFIED = 0;
+    NETWORK_REQUEST_TYPE_LISTEN = 1;
+    NETWORK_REQUEST_TYPE_TRACK_DEFAULT = 2;
+    NETWORK_REQUEST_TYPE_REQUEST = 3;
+    NETWORK_REQUEST_TYPE_BACKGROUND_REQUEST = 4;
+    NETWORK_REQUEST_TYPE_TRACK_SYSTEM_DEFAULT =5;
+    NETWORK_REQUEST_TYPE_LISTEN_FOR_BEST = 6;
+    NETWORK_REQUEST_TYPE_RESERVATION = 7;
 }
