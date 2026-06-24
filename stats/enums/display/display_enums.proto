@@ -67,6 +67,11 @@ enum DisplayBrightnessRangeEnum {
     RANGE_2500_2750 = 36;
     RANGE_2750_3000 = 37;
     RANGE_3000_INF = 38;
+
+    // Reserved ranges start from 100.
+    // Special range for brightness min when the screen is off. This will be
+    // mapped to the 0 bucket.
+    RANGE_0_MIN = 100;
 }
 
 // The original definition of this enum comes from
@@ -145,14 +150,14 @@ enum BrightnessDirectionEnum {
 }
 
 /**
- * Display offload session types.
+ * Display offload experience types.
  */
-enum DisplayOffloadSessionType {
-    DISPLAY_OFFLOAD_SESSION_TYPE_UNSPECIFIED = 0;
-    DISPLAY_OFFLOAD_SESSION_TYPE_WATCHFACE = 1;
-    DISPLAY_OFFLOAD_SESSION_TYPE_SYSUI_OVERLAY = 2;
-    DISPLAY_OFFLOAD_SESSION_TYPE_SYSTEM_FITNESS_TRACKER = 3;
-    DISPLAY_OFFLOAD_SESSION_TYPE_APP_OFFLOAD = 4;
+enum DisplayOffloadExperienceType {
+    DISPLAY_OFFLOAD_EXPERIENCE_TYPE_UNSPECIFIED = 0;
+    DISPLAY_OFFLOAD_EXPERIENCE_TYPE_WATCHFACE = 1;
+    DISPLAY_OFFLOAD_EXPERIENCE_TYPE_STATUS_INDICATOR = 2;
+    DISPLAY_OFFLOAD_EXPERIENCE_TYPE_FITNESS_TRACKER = 3;
+    DISPLAY_OFFLOAD_EXPERIENCE_TYPE_VOICE_INDICATOR = 4;
 }
 
 /**

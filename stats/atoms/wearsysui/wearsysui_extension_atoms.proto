@@ -20,6 +20,7 @@ package android.os.statsd.wearsysui;
 
 import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
+import "frameworks/proto_logging/stats/enums/app/wearsysui/wearsysui_enums.proto";
 
 option java_package = "com.android.os.wearsysui";
 option java_multiple_files = true;
@@ -32,6 +33,17 @@ extend Atom {
   [(module) = "framework"];
   optional FirstOverlayStateChanged first_overlay_state_changed = 917
   [(module) = "framework"];
+  optional WearTilePeekDurationReported wear_tile_peek_duration_reported = 1199
+      [(module) = "wearsysui"];
+  optional WearTileTapReported wear_tile_tap_reported = 1200 [(module) = "wearsysui"];
+  optional WearLiveEntryEventReported wear_live_entry_event_reported = 1212
+      [(module) = "wearsysui"];
+  optional WearLiveUpdateQuickSettingEventReported wear_live_update_quick_setting_event_reported = 1226
+      [(module) = "wearsysui"];
+  optional WearTrayAnimationStarted wear_tray_animation_started = 1229
+      [(module) = "wearsysui"];
+  optional WearTrayAnimationFinished wear_tray_animation_finished = 1230
+      [(module) = "wearsysui"];
 }
 
 /**
@@ -71,4 +83,109 @@ message FirstOverlayStateChanged {
     optional int64 state_change_time_ms = 2;
     // Indicates whether the lock screen is enabled
     optional bool is_locked_screen_active = 3;
+}
+
+/**
+ * Logs for Tile Peek Duration.
+ * Logged from:
+ * java/com/google/android/wearable/sysui/mainui/carousel/logging/SysUiTilesSessionLogger.java
+ * Logged when:
+ * 1. Tile becomes visible.
+ * 2. Tile peek is cancelled - by either a swipe, tap, swipe to dismiss or a button press.
+ */
+message WearTilePeekDurationReported {
+  enum TilePeekState {
+    UNKNOWN = 0;
+    START = 1;
+    END = 2;
+  }
+
+  // Component uid of the tile provider
+  optional int32 component_package_uid = 1 [(is_uid) = true];
+
+  // Component class name of the tile provider, represents an activity name.
+  optional string component_class_name = 2;
+
+  // Duration the tile was visible for in milliseconds
+  optional int32 tile_peek_duration_ms = 3;
+
+  // Position of the tile in the tile tray
+  optional int32 tile_position = 4;
+
+  // Type of event for the tile peek - start or end
+  optional TilePeekState tile_peek_state = 5;
+}
+
+/**
+ * Logs for Tile Tap.
+ * Logged from:
+ * java/com/google/android/wearable/sysui/mainui/carousel/logging/SysUiTilesSessionLogger.java
+ * Logged when:
+ * 1. Tile is tapped.
+ */
+message WearTileTapReported {
+  // Component uid of the tile provider
+  optional int32 component_package_uid = 1 [(is_uid) = true];
+
+  // Component class name of the tile provider, represents an activity name.
+  optional string component_class_name = 2;
+
+  // Position of the tile in the tile tray
+  optional int32 tile_position = 3;
+}
+
+// Atom logged when an event is reported for Live Entry UI.
+//
+// Logged from: java/com/google/android/wearable/sysui/mainui/module/contentmanager/liveentry/LiveEntryStatsLogger.java
+//
+// Logged when:
+// 1. New content item is displayed on live entry UI from WF Overlay or Notifications.
+// 2. User interacts with live entry item.
+message WearLiveEntryEventReported {
+  // UiEvent ID associated with this event like UI_UPDATED, TAPPED, DISMISSED, OHG_INTERACTED, LONG_PRESS etc.
+  optional int64 ui_event_id = 1;
+
+  // The UID (to get pkg info) of the content provider.
+  optional int32 uid = 2 [(is_uid) = true];
+
+  // The type of content being displayed.
+  optional android.app.wearsysui.LiveEntryContentType content_type = 3;
+
+  // The type of the text being displayed.
+  optional android.app.wearsysui.LiveEntryTextType text_type = 4;
+}
+// Atom logged when an event is reported for Quick Setting UI.
+//
+// Logged from : java/com/google/android/wearable/sysui/mainui/module/watchfaceoverlay/penguin/settings/logging/QuickSettingsStatsLogger.kt
+// Logged when:
+// 1. Quick Setting is shown to the user.
+// 2. User interacts with the Quick Setting.
+message WearLiveUpdateQuickSettingEventReported{
+  // UiEvent for the interaction that happened ex. QUICK_SETTING_SHOWN, QSS_OPTION_SELECTED etc.
+  optional int64 ui_event_id = 1;
+
+  // UID (pkg info) for the app setting is displayed
+  optional int32 uid = 2 [(is_uid) = true];
+
+  // Source from which Quick Setting was entered
+  optional android.app.wearsysui.QuickSettingEntrySource entry_source = 3;
+
+  // Setting option selected by the user for this content provider
+  optional android.app.wearsysui.QuickSettingOption option_type = 4;
+}
+
+// Atom logged when a tray animation is started.
+//
+// Logged from: java/com/google/android/clockwork/sysui/common/syshealthlogging/ObserveTrayOpenStateForLatencyRecording.kt
+//
+// Logged ~6 times per day per device.
+message WearTrayAnimationStarted {
+}
+
+// Atom logged when a tray animation is finished.
+//
+// Logged from: java/com/google/android/clockwork/sysui/common/syshealthlogging/ObserveTrayOpenStateForLatencyRecording.kt
+//
+// Logged ~6 times per day per device.
+message WearTrayAnimationFinished {
 }

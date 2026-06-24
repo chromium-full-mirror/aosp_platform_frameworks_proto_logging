@@ -765,7 +765,7 @@ message Atom {
         DockStateChanged dock_state_changed = 470 [(module) = "framework"];
         SafetySourceStateCollected safety_source_state_collected = 471 [(module) = "permissioncontroller"];
         SafetyCenterSystemEventReported safety_center_system_event_reported = 472 [(module) = "permissioncontroller"];
-        SafetyCenterInteractionReported safety_center_interaction_reported = 473 [(module) = "permissioncontroller"];
+        SafetyCenterInteractionReported safety_center_interaction_reported = 473 [(module) = "permissioncontroller", (module) = "settings"];
         SettingsProviderSettingChanged settings_provider_setting_changed = 474 [(module) = "framework"];
         BroadcastDeliveryEventReported broadcast_delivery_event_reported =
                 475 [(module) = "framework"];
@@ -907,6 +907,8 @@ message Atom {
 
     // Pushed atom extensions.
     // The atom definitions are under atoms/<feature>/<feature>_extension_atoms.proto
+    // Start pushed Android Platform extension atoms.
+    // ID Range: 2 - 9999 {{{
     extensions 332; // ArtDatumReported art_datum_reported
     extensions 366; // OdrefreshReported odrefresh_reported
     extensions 385; // AppSearchSetSchemaStatsReported app_search_set_schema_stats_reported
@@ -1512,15 +1514,75 @@ message Atom {
     extensions 1180; // DeviceSuggestionsInteractionReported device_suggestions_interaction_reported
     extensions 1181; // CarDataSubscriptionEventReported car_data_subscription_event_reported
     extensions 1182; // MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed
-    extensions 1183; // MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred
+    reserved 1183; // Moved atom to Generic VendorAtoms
     extensions 1184; // ExternalDisplaySettingsChanged external_display_settings_changed
     extensions 1185; // DisabledLauncherActivityUidsReported disabled_launcher_activity_uids_reported
     extensions 1186; // BindServiceLockedWithBalFlagsUidsReported bind_service_locked_with_bal_flags_uids_reported
     extensions 1187; // CellbroadcastUxReported cellbroadcast_ux_reported
-    extensions 1188; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
+    reserved 1188; // Moved atom to Generic VendorAtoms
+    reserved 1189; // Moved atom to Generic VendorAtoms
+    extensions 1190; // AndroidGraphicsBitmapScaled android_graphics_bitmap_scaled
+    extensions 1191; // CoreNetworkingCriticalDurationEventOccurred core_networking_critical_duration_event_occurred
+    extensions 1192; // SecureLockDeviceStateChanged secure_lock_device_state_changed
+    extensions 1193; // AdvancedProtectionUsbEventReported advanced_protection_usb_event_reported
+    extensions 1194; // WifiPowerStatsReported wifi_power_stats_reported
+    extensions 1195; // MediaCodecResourceTracked media_codec_resource_tracked
+    extensions 1196; // MicroXrPhotoCaptured micro_xr_photo_captured
+    extensions 1197; // MicroXrVideoCaptured micro_xr_video_captured
+    extensions 1198; // WifiNl80211CommandResultReported wifi_nl80211_command_result_reported
+    extensions 1199; // WearTilePeekDurationReported wear_tile_peek_duration_reported
+    extensions 1200; // WearTileTapReported wear_tile_tap_reported
+    extensions 1201; // WearScreenOnRequestIssued wear_screen_on_request_issued
+    extensions 1202; // ZramWritebackEvent zram_writeback_event
+    extensions 1203; // HealthConnectBackupAgentEventReported health_connect_backup_agent_event_reported
+    extensions 1204; // VcnUnderlyingNetworkSwitched vcn_underlying_network_switched
+    extensions 1205; // RoleSettingsConfirmationDialogActionReported role_settings_confirmation_dialog_action_reported
+    extensions 1206; // MediaAutolaunchSettingChanged media_autolaunch_setting_changed
+    extensions 1207; // MediaAutolaunchSettingsPageVisited media_autolaunch_session_reported
+    extensions 1208; // MediaAutolaunchTriggered media_autolaunch_triggered
+    extensions 1209; // MediaAutolaunchDismissed media_autolaunch_dismissed
+    extensions 1210; // MediaAutolaunchDailySettingStateReported media_autolaunch_daily_setting_state_reported
+    extensions 1211; // UsbUserspaceAoaEnabled usb_userspace_aoa_enabled
+    extensions 1212; // WearLiveEntryEventReported wear_live_entry_event_reported
+    extensions 1213; // StaleEncryptedstoreDetected stale_encrypted_store_detected
+    extensions 1214; // SettingsAppFunctionEvent settings_app_function_event
+    extensions 1215; // RangingPeerDisconnectedAtRange ranging_peer_disconnected_at_range
+    extensions 1216; // LoopbackUsageReported loopback_usage_reported
+    extensions 1217; // AccessibilityRuntimePermissionGrantReported accessibility_runtime_permission_grant_reported
+    extensions 1218; // WearKeyguardLockStateChanged wear_keyguard_lock_state_changed
+    extensions 1219; // RangingPeerDisconnectedWithRssi ranging_peer_disconnected_with_rssi
+    extensions 1220; // RangingPeerDisconnectedWithDelaySpread ranging_peer_disconnected_with_delay_spread
+    extensions 1221; // RangingPeerDisconnectedWithConfidenceLevel ranging_peer_disconnected_with_confidence_level
+    extensions 1222; // WifiAwarePeerFoundReported wifi_aware_peer_found_reported
+    extensions 1223; // ComputerControlSessionReported computer_control_session_reported
+    extensions 1224; // ComputerControlFailedSessionReported computer_control_failed_session_reported
+    extensions 1225; // MediaScreenLaunched media_screen_launched
+    extensions 1226; // WearLiveUpdateQuickSettingEventReported wear_live_update_quick_setting_event_reported
+    extensions 1227; // WearSetupWizardBlockingAppUpdateResultReported wear_setup_wizard_blocking_app_update_result_reported
+    extensions 1228; // WsBlockingAppUpdateNotificationShownStatusReported ws_blocking_app_update_notification_shown_status_reported
+    extensions 1229; // WearTrayAnimationStarted wear_tray_animation_started
+    extensions 1230; // WearTrayAnimationFinished wear_tray_animation_finished
+    extensions 1231; // MemcgMemoryExceedThresholdEvent memcg_memory_exceed_threshold_event
+    extensions 1232; // AudioRoutingTransitionReported audio_routing_transition_reported
+    extensions 1233; // AudioModeStateChanged audio_mode_state_changed
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
+    // }}} End platform pushed extension atoms.
+    // ID Range: 2 - 9999
+
+    // Start pushed generic vendor extension atoms.
+    // ID Range: 300,000 - 349,999 {{{
+    extensions 300000; // MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred
+    extensions 300001; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
+    extensions 300002; // MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed
+    extensions 300003; // MicroXrMcuPowerDeepSleepInfo micro_xr_mcu_power_deep_sleep_info
+    extensions 300004; // MicroXrMcuBootTime micro_xr_mcu_boot_time
+
+    extensions 349999; // TestGenericVendorAtomReported test_generic_vendor_atom_reported
+
+    // }}} End pushed generic vendor extension atoms.
+    // ID Range: 300,000 - 349,999
 
     // Pulled events will start at field 10000.
     // Next: 10246
@@ -1585,7 +1647,7 @@ message Atom {
         FaceSettings face_settings = 10058 [(module) = "framework"];
         CoolingDevice cooling_device = 10059 [(module) = "framework"];
         AppOps app_ops = 10060 [(module) = "framework"];
-        ProcessSystemIonHeapSize process_system_ion_heap_size = 10061 [(module) = "framework"];
+        ProcessSystemIonHeapSize process_system_ion_heap_size = 10061 [(module) = "framework", deprecated = true];
         SurfaceflingerStatsGlobalInfo surfaceflinger_stats_global_info =
                 10062 [(module) = "surfaceflinger"];
         SurfaceflingerStatsLayerInfo surfaceflinger_stats_layer_info =
@@ -1597,7 +1659,7 @@ message Atom {
                 10067 [(module) = "framework"];
         GraphicsStats graphics_stats = 10068 [(module) = "hwui"];
         RuntimeAppOpAccess runtime_app_op_access = 10069 [(module) = "framework"];
-        IonHeapSize ion_heap_size = 10070 [(module) = "framework"];
+        IonHeapSize ion_heap_size = 10070 [(module) = "framework", deprecated = true];
         PackageNotificationPreferences package_notification_preferences =
                 10071 [(module) = "framework"];
         PackageNotificationChannelPreferences package_notification_channel_preferences =
@@ -1816,11 +1878,31 @@ message Atom {
     extensions 10250; // SatelliteBytesTransfer satellite_bytes_transfer
     extensions 10251; // MemcgMemorySnapshot memcg_memory_snapshot
     extensions 10252; // MemcgMemoryHighWaterMarkSnapshot memcg_memory_high_water_mark_snapshot
+    extensions 10253; // AggregatedKernelWakelockInfo aggregated_kernel_wakelock_info
+    extensions 10254; // WsCompanionMetadataSnapshot ws_companion_metadata_snapshot
+    extensions 10255; // CallEndPointStats call_end_point_stats
+    extensions 10256; // DmabufStats dmabuf_stats
+    extensions 10257; // MemcgMemoryStatSnapshot memcg_memory_stat_snapshot
+    extensions 10258; // SupervisionState supervision_state
+    extensions 10259; // AdaptiveSuspendStats adaptive_suspend_stats
+    extensions 10260; // AppUsageQueryEventStats app_usage_query_event_stats
+    extensions 10261; // WsPhoneMetadataSnapshot ws_phone_metadata_snapshot
+    extensions 10262; // UsageEventReportedStats usage_event_reported_stats;
     extensions 99999; // Atom99999 atom_99999
 
-    // DO NOT USE field numbers above 100,000 in AOSP.
+    // }}} End pulled Android platform extension atoms.
+    // ID Range: 10,000 - 99,999
+
+    // Start pulled generic vendor extension atoms.
+    // ID Range: 350,000 - 399,999 {{{
+
+    // }}} End pulled generic vendor extension atoms.
+    // ID Range: 350,000 - 399,999
+
     // Field numbers 100,000 - 199,999 are reserved for non-AOSP (e.g. OEMs) to use.
-    // Field numbers 200,000 and above are reserved for future use; do not use them at all.
+    // Field numbers 200,000 - 299,999 are reserved for future use; do not use them at all.
+    // Field numbers 300,000 - 399,999 are reserved for generic vendor atoms.
+    // Field numbers 400,000 and above reserved for future use; do not use them at all.
     reserved 54, 58, 83, 98, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
 }
 
@@ -2299,6 +2381,10 @@ message WifiConnectionResultReported {
     optional int64 l3_connecting_duration_ms = 22;
     // The disconnect reason of previous session
     optional WifiDisconnectReported.FailureCode last_disconnect_reason = 23;
+    // The first 3 octets of the AP bssid
+    optional string vendor_oui = 24;
+    // Last disconnection involved firmware alert, else 0
+    optional int32 last_firmware_alert_reason = 25;
 }
 
 /**
@@ -6520,6 +6606,8 @@ message UiEventReported {
     // An identifier used to disambiguate which logs refer to a particular instance of some
     // UI element. Useful when there might be multiple instances simultaneously active.
     optional int32 instance_id = 4;
+    // Event name translated from the event id. Populated on the server side.
+    optional string event_name = 5;
 }
 
 /**
@@ -7856,6 +7944,19 @@ message BootTimeEventElapsedTime {
         UNKNOWN = 0;
         // Time when init starts 1st stage. Logged from bootstat.
         ANDROID_INIT_STAGE_1 = 1;
+        // Times when the init starts each boot stage.
+        // Logged from bootstat by ro.boottime.event.*
+        ANDROID_INIT_ON_EARLY_INIT   = 23;
+        ANDROID_INIT_ON_INIT         = 24;
+        ANDROID_INIT_ON_LATE_INIT    = 25;
+        ANDROID_INIT_ON_EARLY_FS     = 26;
+        ANDROID_INIT_ON_FS           = 27;
+        ANDROID_INIT_ON_POST_FS      = 28;
+        ANDROID_INIT_ON_LATE_FS      = 29;
+        ANDROID_INIT_ON_POST_FS_DATA = 30;
+        ANDROID_INIT_ON_ZYGOTE_START = 31;
+        ANDROID_INIT_ON_EARLY_BOOT   = 32;
+        ANDROID_INIT_ON_BOOT         = 33;
         // Time when sys.boot_completed prop is set.
         // Logged from bootstat.
         BOOT_COMPLETE = 2;
@@ -8100,6 +8201,15 @@ message SnapshotMergeReported {
 
     // Whether this update attempt used io_uring.
     optional bool iouring_used = 19;
+
+    // Whether this update attempt used ublk.
+    optional bool ublk_used = 20;
+
+    // Time spent in install phase in milliseconds.
+    optional int64 install_time_millis = 21;
+
+    // Time spent in verification phase in milliseconds.
+    optional int64 verification_time_millis = 22;
 }
 
 /**
@@ -10525,6 +10635,13 @@ message NetworkNsdReported {
 
   // UID uses the NSD functions.
   optional int32 uid = 17 [(is_uid) = true];
+
+  // Record the cached service expired count before discovery is stopped.
+  // Note: This is slightly different from `lost_callback_count` because lost_callback_count tracks
+  // three types of cases: service unregistration, socket destroyed, and service record expired.
+  // This field is only for the service record expired case, which is used for service loss
+  // classification and network problem analysis.
+  optional int32 cached_service_expired_count = 18;
 }
 
 /**
@@ -11988,6 +12105,9 @@ message MediaCodecReported {
     // @Since U-QPR2
     optional int32 caller_uid = 78 [(is_uid) = true];
     optional int64 pixel_format = 79;
+    // @Since 26Q2
+    optional int32 retry_hdcp_success_count = 80;
+    optional int32 retry_hdcp_failure_count = 81;
     // !!! WARNING
     // Keep synchronized with MediametricsCodecReported.CodecData in
     // mediametrics_message.proto.
@@ -12553,22 +12673,32 @@ message SystemIonHeapSize {
 }
 
 /*
+ * Deprecated in 26Q1.
+ *
  * Logs the total size of the ion heap.
  *
  * Pulled from StatsCompanionService.
  */
 message IonHeapSize {
+    // Deprecated due to end of ION support.
+    option deprecated = true;
+
     // Total size of all ion heaps in kilobytes.
     // Read from: /sys/kernel/ion/total_heaps_kb.
     optional int32 total_size_kb = 1;
 }
 
 /*
+ * Deprecated in 26Q1.
+ *
  * Logs the per-process size of the system ion heap.
  *
  * Pulled from StatsCompanionService.
  */
 message ProcessSystemIonHeapSize {
+    // Deprecated due to end of ION support.
+    option deprecated = true;
+
     // The uid if available. -1 means not available.
     optional int32 uid = 1 [(is_uid) = true];
 
@@ -12606,7 +12736,7 @@ message SystemMemory {
 
     // Total unreclaimable ion.
     // Reported from os.Debug.getIonHeapsSizeKb (R+)
-    optional int32 total_ion_kb = 5;
+    optional int32 total_ion_kb = 5 [deprecated = true];
 
     // Measures for the amount of memory we could not account for.
     // Essentially points to kernel allocations (as all userspace allocs are
@@ -15315,6 +15445,18 @@ message CameraActionEvent {
 
     // Extension metric
     optional int32 ext_capture_format = 30;
+
+    // Type of error throwed
+    enum ErrorState {
+        CAMERA_UNKNOWN = 0;
+        CAMERA_PERMISSION_DENIED = 1;
+        CAMERA_HAL_REQUEST_ERROR = 2;
+        CAMERA_SERVICE_INTERNAL_ERROR = 3;
+        CAMERA_HAL_DEVICE_ERROR = 4;
+        CAMERA_HAL_CALLBACK_ERROR = 5;
+        CAMERA_WATCHDOG_ERROR = 6;
+    }
+    optional ErrorState error_state = 31;
 }
 
 /**
@@ -16313,6 +16455,8 @@ message AppFreezeChanged {
     }
 
     optional UnfreezeReason unfreeze_reason_v2 = 6;
+
+    optional int32 uid = 7 [(is_uid) = true];
 }
 
 /**
@@ -16717,6 +16861,8 @@ message TelephonyNetworkRequestsV2 {
         SATELLITE_EIMS_RESTRICTED = 9;
         //Satellite supl restricted capability was requested.
         SATELLITE_SUPL_RESTRICTED =10;
+        // UfcSlicing capability(OTT Slicing) was requested
+        PRIORITIZE_UNIFIFED_COMMUNICATIONS =11;
     }
     // Carrier ID of the SIM card.
     // See https://source.android.com/devices/tech/config/carrierid.
@@ -17088,6 +17234,9 @@ message DataCallSession {
 
     // Whether the call is over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 27;
+
+    // Determine the slice capability of data network
+    optional int32 slice_capability = 28;
 }
 
 /**
@@ -25368,6 +25517,14 @@ message WsTileListChanged {
     // Null for cases where the tile change originated from paired phone
     // where request_source would be RequestSource.PHONE.
     optional string origin_package_name = 5;
+
+    // The container type for the tile or widget. For tile, this will be
+    // fullscreen always. For widgets, this value is specified when the widget
+    // has been added. Value -1 is used to indicate that this field is not used.
+    optional int32 container_type = 6;
+
+    // Unique id of the instance of a tile or widget
+    optional int32 instance_id = 7;
 }
 
 /**
@@ -25387,6 +25544,14 @@ message WsTileSnapshot {
     //
     // See go/wear-dd-tiles-oem-metadata for details.
     repeated int32 vendor_metadata_size_bytes = 3;
+
+    // The container type for the tile or widget. For tile, this will be
+    // fullscreen always. For widgets, this value is specified when the widget
+    // has been added. Value -1 is used to indicate that this field is not used.
+    repeated int32 container_type = 4;
+
+    // Unique id of the instances of tiles or widgets
+    repeated int32 instance_id = 5;
 }
 /*
 * Logs calls to getType of a contentProvider, where the caller has potentially no access to

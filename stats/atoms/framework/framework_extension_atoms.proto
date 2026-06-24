@@ -86,10 +86,14 @@ extend Atom {
     optional AggregatedAppOpAccessEventReported aggregated_app_op_access_event_reported = 1103 [(module) = "framework"];
     optional DisplayCompatRestartMenuEventReported display_compat_restart_menu_event_reported = 1134 [(module) = "framework"];
     optional AdvancedProtectionUsbNotificationDisplayed advanced_protection_usb_notification_displayed = 1141 [(module) = "framework"];
+    optional AdvancedProtectionUsbEventReported advanced_protection_usb_event_reported = 1193 [(module) = "framework"];
     optional WidgetInteractionEvent widget_interaction_event = 1175 [(module) = "framework"];
     optional EthernetBytesTransfer ethernet_bytes_transfer = 10249 [(module) = "framework"];
     optional SatelliteBytesTransfer satellite_bytes_transfer = 10250 [(module) = "framework"];
     optional CustomVibrationPatternReported custom_vibration_pattern_reported = 1173 [(module) = "framework"];
+    optional ZramWritebackEvent zram_writeback_event = 1202 [(module) = "framework"];
+    optional AppUsageQueryEventStats app_usage_query_event_stats = 10260 [(module) = "framework"];
+    optional UsageEventReportedStats usage_event_reported_stats = 10262 [(module) = "framework"];
 }
 
 /**
@@ -1392,6 +1396,16 @@ message AdvancedProtectionUsbNotificationDisplayed {
     optional android.security.advancedprotection.UsbNotificationType notification_type = 1;
 }
 
+/** Reports usb events while under USB data protection.
+ * Logged from:
+ *   frameworks/base/services/core/java/com/android/server/security/advancedprotection/features/UsbDataAdvancedProtectionHook.java
+ * Estimated Logging Rate:
+ *   Peak: 25 times per device per day. | Avg: 1-3 times per device per day.
+ */
+message AdvancedProtectionUsbEventReported {
+    optional android.security.advancedprotection.UsbEvent usb_event = 1;
+}
+
 /**
  * Logged by clipboard service when the user pastes clips from the system clipboard.
  * Logged from:
@@ -1441,6 +1455,18 @@ message ClipboardGetEventReported {
      * measured in seconds, including the device asleep time.
      */
     optional int32 time_since_set_in_secs = 5;
+
+    /**
+     * Whether the source app set android.content.extra.IS_SENSITIVE as true for any
+     * ClipDescription in the clip.
+    */
+    optional bool is_sensitive = 6;
+
+    /**
+     * Whether it is known that the user explicitly took action that one would know leads to a
+     * reading the clip.
+    */
+    optional bool is_user_initiated = 7;
 }
 
 /**
@@ -1585,12 +1611,23 @@ message BinderCallsReported {
     // The total duration for executing the calls since last report.
     optional int64 call_duration_sum_micros = 6;
 
+    // Sum of squared duration in microseconds for calls since last report.
+    optional int64 call_duration_sum_squared_micros = 9;
+
     // Duration stats for low-rate spam. These are not necessarily excessive,
     // so they are part of the general stats rather than spam.
     // Unlike the fields in BinderSpamReported, these field are only reported
     // for the AIDL targets for which we collect call stats.
     optional int32 seconds_with_at_least_10_calls = 7;
     optional int32 seconds_with_at_least_50_calls = 8;
+
+    // Number of calls for which CPU time was sampled.
+    // CPU time is sampled because it is expensive to collect.
+    optional int64 cpu_time_count = 10;
+    // Total CPU time in microseconds for the sampled calls.
+    optional int64 cpu_time_sum_micros = 11;
+    // Sum of squared CPU time in microseconds for the sampled calls.
+    optional int64 cpu_time_squared_micros = 12;
 }
 
 /**
@@ -1760,3 +1797,100 @@ message WidgetInteractionEvent {
     optional int32 rect_right = 8;
     optional int32 rect_bottom = 9;
 }
+
+/*
+ * Logs when a zram writeback is considered / attempted / completed etc.
+ *
+ * Logged from:
+ * frameworks/base/services/core/java/com/android/server/am/CachedAppOptimizer.java
+ *
+ * Estimated Logging Rate:
+ * Peak: 5 times in 1 sec | Avg: 100 per device per day
+ */
+message ZramWritebackEvent {
+
+  enum EventType {
+    UNKNOWN = 0;
+    SKIPPED_NO_ACTIVITY = 1;
+    SKIPPED_RSS_SWAP_TOO_HIGH = 2;
+    SKIPPED_MMD_SERVICE_UNAVAILABLE = 3;
+    SKIPPED_UNSUPPORTED_BY_MMD = 4;
+    SKIPPED_OTHER_REASONS = 5;
+    SKIPPED_HAS_GPU_MEMORY = 6;
+    SKIPPED_HAS_DMA_BUF = 7;
+    DISABLED_BY_FLAG = 8;
+    STARTED = 9;
+    SUCCEEDED = 10;
+    FAILED_DEVICE_FULL = 11;
+    FAILED_UNSUPPORTED = 12;
+    FAILED_OTHER = 13;
+  }
+  optional EventType event_type = 1;
+
+  // The uid of the process owning the zram memory.
+  optional int32 uid = 2 [(is_uid) = true];
+
+  // The name of the process. Empty if same as package name.
+  optional string process_name = 3;
+
+  optional bool has_activities = 4;
+
+  optional int64 rss_swap_kb = 5;
+
+  optional int64 zram_bytes_written = 6;
+
+  optional bool has_dma_buf = 7;
+
+  optional bool has_gpu_memory = 8;
+}
+
+/**
+ * Logs queried number of usage events.
+ *
+ * Logged from:
+ * frameworks/base/services/usage/java/com/android/server/usage/UsageStatsService.java
+ */
+message AppUsageQueryEventStats {
+  // The UID of the application querying the usage events.
+  optional int32 uid = 1 [(is_uid) = true];
+  // The total number of usage events returned by the queryEvent() call.
+  optional int32 event_count = 2;
+  // The duration between the `beginTime` and `endTime` parameters in milliseconds.
+  optional int64 time_span_millis = 3;
+}
+
+/**
+ * Logs reported number of usage events.
+ *
+ * Logged from:
+ * frameworks/base/services/usage/java/com/android/server/usage/UsageStatsService.java
+ */
+message UsageEventReportedStats {
+    // The values below are kept in sync with their definitions in
+    // frameworks/base/core/java/android/app/usage/UsageEvents.java
+    enum EventType {
+        NONE = 0;
+        MOVE_TO_FOREGROUND = 1;
+        MOVE_TO_BACKGROUND = 2;
+        CONFIGURATION_CHANGE = 5;
+        USER_INTERACTION = 7;
+        SHORTCUT_INVOCATION = 8;
+        CHOOSER_ACTION = 9;
+        NOTIFICATION_SEEN = 10;
+        STANDBY_BUCKET_CHANGED = 11;
+        NOTIFICATION_INTERRUPTION = 12;
+        SLICE_PINNED = 14;
+        SCREEN_INTERACTIVE = 15;
+        SCREEN_NON_INTERACTIVE = 16;
+        KEYGUARD_SHOWN = 17;
+        KEYGUARD_HIDDEN = 18;
+        FOREGROUND_SERVICE_START = 19;
+        FOREGROUND_SERVICE_STOP = 20;
+        ACTIVITY_STOPPED = 23;
+        LOCUS_ID_SET = 30;
+    }
+    optional EventType event_type = 1;
+    // Total count per event type, cumulative since boot.
+    optional int32 event_count = 2;
+}
+
