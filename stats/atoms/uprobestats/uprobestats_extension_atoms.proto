@@ -20,24 +20,48 @@ package android.os.statsd.uprobestats;
 
 import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
+import "frameworks/proto_logging/stats/enums/os/enums.proto";
 
 option java_package = "com.android.uprobestats";
 option java_multiple_files = true;
 
 extend Atom {
-  optional TestUprobeStatsAtomReported test_uprobestats_atom_reported = 915 [(module) = "uprobestats"];
-  optional SetComponentEnabledSettingReported set_component_enabled_setting_reported = 1018 [(module) = "uprobestats"];
+  optional TestUprobeStatsAtomReported test_uprobestats_atom_reported = 915
+      [(module_name) = "uprobestats"];
+  optional SetComponentEnabledSettingReported
+      set_component_enabled_setting_reported = 1018
+      [(module_name) = "uprobestats"];
   optional BalProcessControllerAddBoundClientUidReported bal_process_controller_add_bound_client_uid_reported = 1019 [deprecated = true];
-  optional BindServiceLockedWithBalFlagsReported bind_service_locked_with_bal_flags_reported = 1045 [(module) = "uprobestats"];
+  optional BindServiceLockedWithBalFlagsReported
+      bind_service_locked_with_bal_flags_reported = 1045
+      [(module_name) = "uprobestats"];
   optional AndroidGraphicsBitmapAllocated android_graphics_bitmap_allocated =
-          1039 [(module) = "uprobestats"];
+      1039 [(module_name) = "uprobestats"];
   optional AndroidGraphicsBitmapAllocationSnapshot
-      android_graphics_bitmap_allocation_snapshot = 1118 [(module) = "uprobestats"];
-  optional DisabledLauncherActivityUidsReported disabled_launcher_activity_uids_reported = 1185 [(module) = "uprobestats"];
-  optional BindServiceLockedWithBalFlagsUidsReported bind_service_locked_with_bal_flags_uids_reported = 1186 [(module) = "uprobestats"];
-  optional AndroidGraphicsBitmapScaled android_graphics_bitmap_scaled =
-          1190 [(module) = "uprobestats"];
-  optional AccessibilityRuntimePermissionGrantReported accessibility_runtime_permission_grant_reported = 1217 [(module) = "uprobestats"];
+      android_graphics_bitmap_allocation_snapshot = 1118
+      [(module_name) = "uprobestats"];
+  optional DisabledLauncherActivityUidsReported
+      disabled_launcher_activity_uids_reported = 1185
+      [(module_name) = "uprobestats"];
+  optional BindServiceLockedWithBalFlagsUidsReported
+      bind_service_locked_with_bal_flags_uids_reported = 1186
+      [(module_name) = "uprobestats"];
+  optional AndroidGraphicsBitmapScaled android_graphics_bitmap_scaled = 1190
+      [(module_name) = "uprobestats"];
+  optional AccessibilityRuntimePermissionGrantReported
+      accessibility_runtime_permission_grant_reported = 1217
+      [(module_name) = "uprobestats"];
+  optional UprobeStatsInternalError uprobe_stats_internal_error = 1274
+      [(module_name) = "uprobestats"];
+  optional UprobeStatsInvocation uprobe_stats_invocation = 1275
+      [(module_name) = "uprobestats"];
+  optional UprobeStatsBpfAttached uprobe_stats_bpf_attached = 1276
+      [(module_name) = "uprobestats"];
+  optional UprobeStatsBpfMapPolled uprobe_stats_bpf_map_polled = 1277
+      [(module_name) = "uprobestats"];
+  optional SuspiciousWakelockBehaviorReported
+      suspicious_wakelock_behavior_reported = 1340
+      [(module_name) = "uprobestats"];
 }
 
 /* Test atom, specifically for UprobeStats tests, not logged anywhere */
@@ -269,4 +293,167 @@ message AccessibilityRuntimePermissionGrantReported {
     optional int64 timestamp_millis = 3;
     repeated int32 preceding_accessibility_service_connection_code = 4;
     repeated int64 preceding_accessibility_service_connection_timestamps_millis = 5;
+}
+
+enum UprobeStatsBpfProgram {
+    UPROBE_STATS_BPF_PROGRAM_UNSPECIFIED = 0;
+    PROG_ACCESSIBILITY_UPROBE_ACCESSIBILITY_SERVICE_CONNECTION = 1;
+    PROG_ACCESSIBILITY_UPROBE_GRANT_RUNTIME_PERMISSION = 2;
+    PROG_BINDER_UPROBE_EXEC_TRANSACT_INTERNAL = 3;
+    PROG_BITMAP_ALLOCATION_OUTPUT = 4;
+    PROG_BITMAP_ALLOCATION_UPROBE_ACTIVITY_PERFORM_START = 5;
+    PROG_BITMAP_ALLOCATION_UPROBE_APPLY_FREE_FUNCTION = 6;
+    PROG_BITMAP_ALLOCATION_UPROBE_BITMAP_CREATION_FOR_SNAPSHOT = 7;
+    PROG_BITMAP_ALLOCATION_UPROBE_CREATE_SCALED_BITMAP = 8;
+    PROG_DISRUPTIVE_APP_UPROBE_BIND_SERVICE_LOCKED = 9;
+    PROG_DISRUPTIVE_APP_UPROBE_SET_COMPONENT_ENABLED_SETTING = 10;
+    PROG_GENERIC_INSTRUMENTATION_UPROBE_CALL_DETAIL = 11;
+    PROG_GENERIC_INSTRUMENTATION_UPROBE_CALL_TIMESTAMP = 12;
+    PROG_KEEPALIVE_UPROBE_ACQUIRE_WAKE_LOCK_INTERNAL = 13;
+    PROG_KEEPALIVE_UPROBE_RELEASE_WAKE_LOCK_INTERNAL = 14;
+}
+
+enum UprobeStatsBpfMapPath {
+    UPROBE_STATS_BPF_MAP_PATH_UNSPECIFIED = 0;
+    BPF_MAP_PATH_ACCESSIBILITY_OUTPUT_BUF = 1;
+    BPF_MAP_PATH_BINDER_OUTPUT_BUF = 2;
+    BPF_MAP_PATH_BITMAP_ALLOCATION_OUTPUT = 3;
+    BPF_MAP_PATH_DISRUPTIVE_APP_BIND_SERVICE_LOCKED_OUTPUT_BUF = 4;
+    BPF_MAP_PATH_DISRUPTIVE_APP_COMPONENT_ENABLED_SETTING_OUTPUT_BUF = 5;
+    BPF_MAP_PATH_GENERIC_INSTRUMENTATION_CALL_DETAIL_BUF = 6;
+    BPF_MAP_PATH_GENERIC_INSTRUMENTATION_CALL_TIMESTAMP_BUF = 7;
+    BPF_MAP_PATH_KEEPALIVE_OUTPUT_BUF = 8;
+}
+
+/**
+ * Logged by UprobeStats to report various internal errors.
+ *
+ * Logged from:
+ * packages/modules/UprobeStats
+ *
+ * Estimated Logging Rate:
+ * Peak: 10 times in 1 min | Avg: O(1) per device per day
+ */
+message UprobeStatsInternalError {
+  enum ErrorType {
+    ERROR_TYPE_UNSPECIFIED = 0;
+    ERROR_TYPE_SERVICE_STARTUP_FAILED = 1;
+    ERROR_TYPE_CONFIG_PARSE_FAILED = 2;
+    ERROR_TYPE_TASK_CONFLICT = 3;
+    ERROR_TYPE_TASK_EXECUTION_FAILED = 4;
+    ERROR_TYPE_BINDER_FILTER_SETUP_FAILED = 5;
+    ERROR_TYPE_BINDER_FILTER_CLEANUP_FAILED = 6;
+    // Failed to attach a BPF probe to a target process.
+    ERROR_TYPE_BPF_PROGRAM_ATTACH_FAILED = 7;
+    // Failed to create a BPF ring buffer for polling.
+    ERROR_TYPE_BPF_RING_BUFFER_CREATE_FAILED = 8;
+    // An error occurred during the polling of a BPF ring buffer.
+    ERROR_TYPE_BPF_RING_BUFFER_POLL_FAILED = 9;
+    // The BPF program itself reported an error state via its output data.
+    ERROR_TYPE_BPF_PROGRAM_ERROR = 10;
+    // The userspace daemon received data from the BPF program, but it was malformed
+    // or logically invalid (e.g. an unexpected empty string).
+    ERROR_TYPE_BPF_RING_BUFFER_DATA_INVALID = 11;
+  }
+  optional ErrorType error_type = 1;
+  optional int64 task_id = 2;
+  optional UprobeStatsBpfProgram bpf_program = 3;
+  optional UprobeStatsBpfMapPath map_path = 4;
+  // An int discriminating where in a program/buffer the failure occurred,
+  // if detectible.
+  optional int64 failure_point = 5;
+}
+
+/**
+ * Logged by UprobeStats for key invocation milestones.
+ *
+ * Logged from:
+ * packages/modules/UprobeStats
+ *
+ * Estimated Logging Rate:
+ * Peak: 1 times in 1 min | Avg: O(1) per device per day
+ */
+message UprobeStatsInvocation {
+  enum InvocationType {
+    INVOCATION_TYPE_UNSPECIFIED = 0;
+    INVOCATION_TYPE_SERVICE_STARTED = 1;
+    INVOCATION_TYPE_START_TASKS_RECEIVED = 2;
+  }
+  optional InvocationType invocation_type = 1;
+}
+
+/**
+ * Logged by UprobeStats when a BPF program is successfully attached.
+ *
+ * Logged from:
+ * packages/modules/UprobeStats
+ *
+ * Estimated Logging Rate:
+ * Peak: 10 times in 1 min | Avg: O(tens) per device per day
+ */
+message UprobeStatsBpfAttached {
+  // Name of the BPF program that was attached.
+  optional UprobeStatsBpfProgram bpf_program = 1;
+  // Fully qualified class name of the method being targeted.
+  // This is hard coded in the config pushed from Google.
+  // Example: "android.graphics.Bitmap"
+  optional string probed_class = 2;
+  // Method name of the method being targeted.
+  // This is hard coded in the config pushed from Google.
+  // Example: "createBitmap"
+  optional string probed_method = 3;
+  // Name of the process that was probed.
+  // Example: "system_server"
+  optional string probed_process_name = 4;
+  // ID of the task that attached this probe.
+  optional int64 task_id = 5;
+}
+
+/**
+ * Logged by UprobeStats when a BPF map is polled.
+ *
+ * Logged from:
+ * packages/modules/UprobeStats
+ *
+ * Estimated Logging Rate:
+ * Peak: 10 times in 1 min | Avg: O(tens) per device per day
+ */
+message UprobeStatsBpfMapPolled {
+  // The absolute path of the BPF map that was polled.
+  // The path is determined by the BPF map definition and does not contain
+  // unique identifiers (like a hash) per session.
+  // Example: "/sys/fs/bpf/uprobestats/map_BitmapAllocation_active_bitmaps"
+  optional UprobeStatsBpfMapPath map_path = 1;
+  // Duration that we polled that map path in milliseconds.
+  optional int64 poll_duration_millis = 2;
+  // Total # of events that were emitted over that duration.
+  optional int64 events_count = 3;
+  // ID of the task that polled this map.
+  optional int64 task_id = 4;
+}
+
+/**
+ * Logged by UprobeStats when suspicious wakelock behavior is detected.
+ *
+ * Logged from:
+ * packages/modules/UprobeStats
+ *
+ * Estimated Logging Rate:
+ * Peak: 10 times in 1 min | Avg: O(tens) per device per day
+ */
+message SuspiciousWakelockBehaviorReported {
+  enum BehaviorType {
+    BEHAVIOR_TYPE_UNSPECIFIED = 0;
+    BEHAVIOR_TYPE_HIGH_FREQUENCY_ACQUISITION = 1;
+    BEHAVIOR_TYPE_MULTIPLE_SIMULTANEOUS_LOCKS = 2;
+    BEHAVIOR_TYPE_LONG_HELD_LOCK = 3;
+    BEHAVIOR_TYPE_CYCLING_WAKELOCKS = 4;
+  }
+  optional BehaviorType behavior_type = 1;
+  // UID of the app performing the suspicious behavior.
+  optional int32 uid = 2 [(is_uid) = true];
+  // Wakelock flags.
+  optional android.os.WakeLockLevelEnum flags = 3;
+  // Wakelock tag.
+  optional string tag = 4;
 }

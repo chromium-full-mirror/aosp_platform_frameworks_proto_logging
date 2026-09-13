@@ -22,7 +22,7 @@ option java_multiple_files = true;
 /**
  * The action performed in this event
  */
-// Next ID: 2134
+// Next ID: 2153
 enum Action {
 
     // Reserved for biometrics
@@ -2710,25 +2710,78 @@ enum Action {
     // CATEGORY: SETTINGS
     ACTION_SUPERVISION_MULTIPLE_PROVIDERS_DELETE_PIN = 2131;
 
-  // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
-  //         > Confirm location settings > Set up Transit mode
-  // Tracks the user's sound setting when exiting the page
-  // CATEGORY: SETTINGS
-  ACTION_TRANSIT_ONBOARDING_TRANSIT_SOUND_EXIT = 2132;
+    // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings > Set up Transit mode
+    // Tracks the user's sound setting when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_SOUND_EXIT = 2132;
 
-  // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
-  //         > Confirm location settings > Set up Transit mode
-  // Tracks the user's bluetooth setting when exiting the page
-  // CATEGORY: SETTINGS
-  ACTION_TRANSIT_ONBOARDING_TRANSIT_BLUETOOTH_EXIT = 2133;
+    // ACTION: TRANSIT onboarding > Introduction > Set home & work locations
+    //         > Confirm location settings > Set up Transit mode
+    // Tracks the user's bluetooth setting when exiting the page
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_BLUETOOTH_EXIT = 2133;
+
+    // ACTION: Settings > System > Reset Options
+    //         > Erase all data (factory reset) > Erase emoney services
+    // CATEGORY: SETTINGS
+    ACTION_FACTORY_RESET_ERASE_EMONEY_SERVICES = 2134;
+
+    // Custom tag to log the result of erasing emoney services
+    // in factory reset flow
+    // CATEGORY: SETTINGS
+    ACTION_FACTORY_RESET_ERASE_EMONEY_SERVICES_RESULT = 2135;
+
+    // ACTION: User added the Satellite Quick Settings tile
+    // CATEGORY: SETTINGS
+    QS_SATELLITE_TILE_ADDED = 2136;
+
+    // ACTION: User removed the Satellite Quick Settings tile
+    // CATEGORY: SETTINGS
+    QS_SATELLITE_TILE_REMOVED = 2137;
+
+    // ACTION: A notification prompting the user to add the satellite tile was shown
+    // CATEGORY: SETTINGS
+    ACTION_SATELLITE_NOTIFICATION_SHOWN = 2138;
+
+    // ACTION: User clicked 'Add Tile' from the satellite onboarding notification
+    // CATEGORY: SETTINGS
+    ACTION_SATELLITE_NOTIFICATION_ADD_TILE = 2139;
+
+    // ACTION: User clicked a satellite-enabled app from the landing page app list
+    // CATEGORY: SETTINGS
+    ACTION_SATELLITE_APP_CLICK = 2140;
+
+    // ACTION: User clicked 'Try a demo' on the satellite landing page
+    // CATEGORY: SETTINGS
+    ACTION_SATELLITE_DEMO_CLICK = 2141;
+
+    // ACTION: Logged when the satellite landing page loads, indicating the variant
+    // CATEGORY: SETTINGS
+    // SUBTYPE: 1 for NB-NTN, 2 for LTE
+    ACTION_SATELLITE_LANDING_PAGE_VARIANT = 2142;
+
+    // ACTION: Dream reordered by drag-and-drop
+    // CATEGORY: SETTINGS
+    ACTION_DREAM_MOVE_ORDER = 2143;
+
+    // ACTION: Settings > Parental controls > Set up PIN through
+    //         SetupSupervisionActivity
+    // CATEGORY: SETTINGS
+    ACTION_SUPERVISION_PIN_SET_UP = 2144;
+
+    // ACTION: Settings > Parental controls > Set up PIN through
+    //         SetupSupervisionActivity > Skip recovery info setup
+    // CATEGORY: SETTINGS
+    ACTION_SUPERVISION_SKIP_PIN_RECOVERY = 2152;
 }
 
 /**
  * Id for Settings pages. Each page must have its own unique Id.
  */
-// Next ID: 2193
+// Next ID: 2207
 enum PageId {
-    reserved 2123 to 2130, 2185;
+    reserved 2123 to 2130, 2185, 2205;
 
     // Unknown page. Should not be used in production code.
     PAGE_UNKNOWN = 0;
@@ -2869,6 +2922,21 @@ enum PageId {
     // CATEGORY: SETTINGS
     // OS: 6.0
     DATE_TIME = 38;
+
+    // OPEN: Settings > Date & time > Home time zone
+    // CATEGORY: SETTINGS
+    // OS: D
+    DATE_TIME_HOME_TIME_ZONE = 2199;
+
+    // OPEN: Settings > Date & time > Time format
+    // CATEGORY: SETTINGS
+    // OS: C
+    DATE_TIME_TIME_FORMAT = 2202;
+
+    // OPEN: Settings > Date & time > Notifications
+    // CATEGORY: SETTINGS
+    // OS: C
+    DATE_TIME_NOTIFICATIONS = 2203;
 
     // OPEN: Settings > Developer options
     // CATEGORY: SETTINGS
@@ -6267,6 +6335,51 @@ enum PageId {
     // OPEN: Settings > Device
     // CATEGORY: SETTINGS
     SETTINGS_DEVICE_CATEGORY = 2192;
+
+    // OPEN: Intent: android.settings.VPN_APP_EXCLUSION_SETTINGS
+    // CATEGORY: SETTINGS
+    VPN_APP_EXCLUSION = 2193;
+
+    // OPEN: Settings > Network & internet > Mobile network security
+    // CATEGORY: SETTINGS
+    DIALOG_NETWORK_PROTECTION = 2194;
+
+    // OPEN: Settings > System > Light Animations
+    // CATEGORY: SETTINGS
+    LIGHT_ANIMATIONS_FRAGMENT = 2195;
+
+    // OPEN: Settings > Security and privacy > More security and privacy > Protect SIM card
+    // CATEGORY: Settings
+    AUTOMATIC_SIM_PIN_MANAGEMENT = 2196;
+
+    // OPEN: Satellite Quick Settings Tile (clicked) > Satellite Landing Page
+    // CATEGORY: SETTINGS
+    SATELLITE_LANDING_PAGE = 2197;
+
+    // ACTION: Settings > Sound & vibration > Assistant Volume
+    // CATEGORY: SETTINGS
+    ACTION_ASSISTANT_VOLUME = 2198;
+
+    // OPEN: Settings > Network & Internet > Internet
+    // CATEGORY: SETTINGS
+    TROUBLESHOOTING_WIFI_SELECTION = 2200;
+
+    // OPEN: Settings > Network & Internet > Internet
+    // CATEGORY: SETTINGS
+    TROUBLESHOOTING_WIFI_AUTO_CONNECTION = 2201;
+
+    // OPEN: Settings > Connected devices > USB > (click on the USB device in the connected devices list)
+    // CATEGORY: SETTINGS
+    // OS: C
+    USB_DEVICE_DETAILS_PAGE = 2204;
+
+    // OPEN: Settings > Developer options > Bluetooth
+    // CATEGORY: SETTINGS
+    DEVELOPMENT_BLUETOOTH = 2206;
+
+    // OPEN: Settings > Notifications > Notification intelligence
+    // CATEGORY: SETTINGS
+    NOTIFICATION_INTELLIGENCE = 2207;
 }
 
 // Battery Saver schedule types.
@@ -6377,6 +6490,10 @@ enum OnboardingScreen {
     SCREEN_CONFIRMATION = 4;
     SCREEN_CAPYBARA_EDUCATION = 5;
     SCREEN_CAPYBARA_SCANNER = 6;
+    SCREEN_CHOOSE_LOCK_GENERIC = 7;
+    SCREEN_CHOOSE_LOCK_PATTERN = 8;
+    SCREEN_CHOOSE_LOCK_PASSWORD = 9;
+    SCREEN_CHOOSE_LOCK_PIN = 10;
 }
 
 // Actions during the biometrics onboarding flow
@@ -6398,6 +6515,35 @@ enum OnboardingAction {
     ACTION_FACE_SKIP_LOCK_SCREEN_OFF = 14;
     ACTION_FACE_ENROLL_TRY_AGAIN = 15;
     ACTION_FACE_TRY_FAST_ENROLL = 16;
+    ACTION_OK = 17;
+    ACTION_CLEAR = 18;
+    ACTION_CONFIRM = 19;
+    ACTION_CHOOSE_LOCK_NONE = 20;
+    ACTION_CHOOSE_LOCK_SWIPE = 21;
+    ACTION_CHOOSE_LOCK_PATTERN = 22;
+    ACTION_CHOOSE_LOCK_PIN = 23;
+    ACTION_CHOOSE_LOCK_PASSWORD = 24;
+    ACTION_SCREEN_LOCK_OPTION_DIALOG_SHOWN = 25;
+    ACTION_SCREEN_LOCK_OPTION_DIALOG_CANCEL = 26;
+    ACTION_MAKE_PATTERN_VISIBLE_ON = 27;
+    ACTION_MAKE_PATTERN_VISIBLE_OFF = 28;
+    ACTION_LOCK_AFTER_SCREEN_TIMEOUT = 29;
+    ACTION_POWER_BTN_INSTANT_LOCKS_ON = 30;
+    ACTION_POWER_BTN_INSTANT_LOCKS_OFF = 31;
+    ACTION_ENHANCED_PIN_PRIVACY_ON = 32;
+    ACTION_ENHANCED_PIN_PRIVACY_OFF = 33;
+    ACTION_AUTO_CONFIRM_UNLOCK_ON = 34;
+    ACTION_AUTO_CONFIRM_UNLOCK_OFF = 35;
+    ACTION_SKIP_DIALOG_SKIP = 36;
+    ACTION_SKIP_DIALOG_CANCEL = 37;
+    ACTION_REMOVE_LOCK_DIALOG_SHOWN = 38;
+    ACTION_REMOVE_LOCK_DIALOG_OK = 39;
+    ACTION_REMOVE_LOCK_DIALOG_CANCEL = 40;
+    ACTION_FIRST_CHOICE_VALID = 41;
+    ACTION_FIRST_CHOICE_INVALID = 42;
+    ACTION_CHOICE_TOO_SHORT = 43;
+    ACTION_CHOICE_CONFIRMED = 44;
+    ACTION_CHOICE_CONFIRM_WRONG = 45;
 }
 
 // Settings AppFunction identifiers
@@ -6413,4 +6559,5 @@ enum AppFunctionIdentifier {
   APP_FUNCTION_SET_DEVICE_STATE = 8;
   APP_FUNCTION_ADJUST_DEVICE_STATE_BY_PERCENTAGE = 9;
   APP_FUNCTION_OFFSET_DEVICE_STATE_BY_VALUE = 10;
+  APP_FUNCTION_GET_DEVICE_STATE = 11;
 }

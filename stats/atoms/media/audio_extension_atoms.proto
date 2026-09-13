@@ -22,8 +22,32 @@ import "frameworks/proto_logging/stats/enums/media/audio/enums.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
 
 extend Atom {
-  optional AudioRoutingTransitionReported audio_routing_transition_reported = 1232 [(module) = "audio"];
-  optional AudioModeStateChanged audio_mode_state_changed = 1233 [(module) = "audio"];
+  optional AudioRoutingTransitionReported audio_routing_transition_reported =
+      1232 [(module_name) = "audio"];
+  optional AudioModeStateChanged audio_mode_state_changed = 1233
+      [(module_name) = "audio"];
+  optional AudioHardeningReported audio_hardening_reported = 1268
+      [(module_name) = "audio"];
+  optional HfpAudioDisconnectReported hfp_audio_disconnect_reported = 1280
+      [(module_name) = "audio"];
+  optional AudioDiscouragedApiUsageReported audio_discouraged_api_usage_reported = 1353
+      [(module_name) = "audio"];
+}
+
+/*
+ * Logs when an app uses a discouraged, global state-modifying, or deprecated API which is no longer
+ * recommended.
+ *
+ * From f/b/services/core/java/com/android/server/audio/AudioService.java
+ *
+ * Estimated Logging Rate:
+ * Peak: 10/min | Avg: < 100/day
+ */
+message AudioDiscouragedApiUsageReported {
+  optional android.media.audio.AudioApiCategory api_category = 1;
+  optional int32 uid = 2 [(is_uid) = true];
+  optional int32 arg = 3;
+  optional bool is_getter = 4;
 }
 
 /*
@@ -51,4 +75,32 @@ message AudioModeStateChanged {
   optional int32 owner_uid = 1 [(is_uid) = true];
   optional android.media.audio.AudioMode mode = 2;
   optional int64 latency_ms = 3;
+}
+
+/*
+ * Logs audio hardening events.
+ * From f/b/services/core/java/com/android/server/audio/AudioService.java
+ *
+ * Estimated Logging Rate:
+ * Peak: 1/min | Avg: < 10/day
+ */
+message AudioHardeningReported {
+  optional int32 uid = 1 [(is_uid) = true];
+  optional android.media.audio.AudioHardeningApiType api_type = 2;
+  optional bool is_strict = 3;
+  optional bool is_enforced = 4;
+  optional android.media.audio.Usage usage = 5;
+  optional android.media.audio.HardeningExemption exemption_reason = 6;
+}
+
+/*
+ * Logs when a HFP audio disconnect occurs.
+ *
+ * Estimated Logging Rate:
+ * Peak: 10/day | Avg: < 1/day
+ */
+message HfpAudioDisconnectReported {
+  optional int32 uid = 1 [(is_uid) = true];
+  optional android.media.audio.HfpAudioDisconnectReason reason = 2;
+  optional bool is_sco_selected = 3;
 }

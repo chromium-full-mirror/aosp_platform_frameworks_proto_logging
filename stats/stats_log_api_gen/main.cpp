@@ -17,20 +17,17 @@
 #include <google/protobuf/compiler/importer.h>
 #include <google/protobuf/descriptor.h>
 #include <google/protobuf/stubs/common.h>
-
-//#include <stdlib.h>
-#include <algorithm>
-#include <cctype>
-#include <cstdint>
-#include <cstdlib>
-#include <filesystem>
 #include <stdio.h>
 #include <string.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <filesystem>
 #include <string>
 
-#include "absl/strings/match.h"
-
 #include "Collation.h"
+#include "absl/strings/match.h"
 #include "frameworks/proto_logging/stats/atoms.pb.h"
 #include "frameworks/proto_logging/stats/attribution_node.pb.h"
 #include "java_writer.h"
@@ -48,13 +45,6 @@ namespace stats_log_api_gen {
 
 namespace fs = std::filesystem;
 using android::os::statsd::Atom;
-
-enum class InterfaceApi : uint8_t{
-    INVALID,
-    PLATFORM,
-    VENDOR,
-    BOOTSTRAP,
-};
 
 static InterfaceApi string_to_interface_api(const std::string& value) {
     std::string upper_value = value;
@@ -90,11 +80,11 @@ static void print_usage() {
             "created by rust_library for the header. Not needed for --vendor-proto\n");
     fprintf(stderr, "  --module NAME        optional, module name to generate outputs for\n");
     fprintf(stderr,
-            "  --namespace COMMA,SEP,NAMESPACE   required for cpp/header with "
-            "module\n");
+            "  --namespace COMMA,SEP,NAMESPACE or COLON::SEP::NAMESPACE   required for cpp/header"
+            " with module\n");
     fprintf(stderr,
-            "                                    comma separated namespace of "
-            "the files\n");
+            "                                                             comma or double-colon "
+            "separated namespace of the files\n");
     fprintf(stderr,
             "  --importHeader NAME  required for cpp/jni to say which header to "
             "import for write helpers\n");
@@ -108,7 +98,8 @@ static void print_usage() {
             "  --worksource         Include support for logging WorkSource "
             "objects.\n");
     fprintf(stderr, "                                        Default is \"current\".\n");
-    fprintf(stderr, "  --interface          The code gen API to use.\n"
+    fprintf(stderr,
+            "  --interface          The code gen API to use.\n"
             " Supported APIs are platform (default), vendor or bootstrap\n"
             " Bootstrap only supported for cpp. Do not use unless necessary.\n");
 #ifdef WITH_VENDOR
@@ -119,6 +110,7 @@ static void print_usage() {
     fprintf(stderr, "  --proto       Path to proto files for atoms logging code generation.\n");
     fprintf(stderr, "                Can be specified multiple times to include extension\n");
     fprintf(stderr, "                files. Only one file must define the Atom proto.\n");
+    fprintf(stderr, "  --omitExtraSrcs       Exclude extra srcs.\n");
 }
 
 static const Descriptor* load_protos_and_find_atom_descriptor(
@@ -199,6 +191,7 @@ static int run(int argc, char const* const* argv) {
     int minApiLevel = API_LEVEL_CURRENT;
     bool javaStaticMethods = true;
     bool typeSafe = false;
+    bool includeExtraSrcs = true;
 
     int index = 1;
     while (index < argc) {
@@ -338,6 +331,8 @@ static int run(int argc, char const* const* argv) {
             }
         } else if (0 == strcmp("--type-safe", argv[index])) {
             typeSafe = true;
+        } else if (0 == strcmp("--omitExtraSrcs", argv[index])) {
+            includeExtraSrcs = false;
         }
 
         index++;
@@ -389,12 +384,19 @@ static int run(int argc, char const* const* argv) {
         return 1;
     }
 
+    if (atoms.decls.empty()) {
+        fprintf(stderr, "Empty atoms list - check module_name option or proto file content");
+        return 1;
+    }
+
     AtomDecl attributionDecl;
     vector<java_type_t> attributionSignature;
     collate_atom(*android::os::statsd::AttributionNode::descriptor(), attributionDecl,
                  attributionSignature);
 
     const bool isVendor = interface == InterfaceApi::VENDOR;
+
+    replace_all(cppNamespace, "::", ",");
 
     // Write the .cpp file
     if (!cppFilename.empty()) {
@@ -417,23 +419,24 @@ static int run(int argc, char const* const* argv) {
         if (!isVendor) {
             if (typeSafe) {
                 errorCount = android::stats_log_api_gen::write_stats_log_cpp_typesafe(
-                        out, atoms, attributionDecl, cppNamespace, cppHeaderImport, minApiLevel,
-                        interface == InterfaceApi::BOOTSTRAP);
+                        out, atoms, cppNamespace, cppHeaderImport, minApiLevel, interface,
+                        includeExtraSrcs);
 
             } else {
                 errorCount = android::stats_log_api_gen::write_stats_log_cpp(
                         out, atoms, attributionDecl, cppNamespace, cppHeaderImport, minApiLevel,
-                        interface == InterfaceApi::BOOTSTRAP);
+                        interface, includeExtraSrcs);
             }
 
 #ifdef WITH_VENDOR
         } else {
             if (typeSafe) {
                 errorCount = android::stats_log_api_gen::write_stats_log_cpp_vendor_typesafe(
-                        out, atoms, attributionDecl, cppNamespace, cppHeaderImport);
+                        out, atoms, cppNamespace, cppHeaderImport, includeExtraSrcs);
             } else {
                 errorCount = android::stats_log_api_gen::write_stats_log_cpp_vendor(
-                        out, atoms, attributionDecl, cppNamespace, cppHeaderImport);
+                        out, atoms, attributionDecl, cppNamespace, cppHeaderImport,
+                        includeExtraSrcs);
             }
 #endif
         }
@@ -451,25 +454,23 @@ static int run(int argc, char const* const* argv) {
             fprintf(stderr, "Unable to open file for write: %s\n", headerFilename.c_str());
             return 1;
         }
-
         if (!isVendor) {
             if (typeSafe) {
                 errorCount = android::stats_log_api_gen::write_stats_log_header_typesafe(
-                        out, atoms, attributionDecl, cppNamespace, minApiLevel,
-                        interface == InterfaceApi::BOOTSTRAP);
+                        out, atoms, cppNamespace, minApiLevel, interface, includeExtraSrcs);
             } else {
                 errorCount = android::stats_log_api_gen::write_stats_log_header(
-                        out, atoms, attributionDecl, cppNamespace, minApiLevel,
-                        interface == InterfaceApi::BOOTSTRAP);
+                        out, atoms, attributionDecl, cppNamespace, minApiLevel, interface,
+                        includeExtraSrcs);
             }
 #ifdef WITH_VENDOR
         } else {
             if (typeSafe) {
                 errorCount = android::stats_log_api_gen::write_stats_log_header_vendor_typesafe(
-                        out, atoms, attributionDecl, cppNamespace);
+                        out, atoms, cppNamespace, includeExtraSrcs);
             } else {
                 errorCount = android::stats_log_api_gen::write_stats_log_header_vendor(
-                        out, atoms, attributionDecl, cppNamespace);
+                        out, atoms, attributionDecl, cppNamespace, includeExtraSrcs);
             }
 #endif
         }
@@ -502,7 +503,7 @@ static int run(int argc, char const* const* argv) {
         if (!isVendor) {
             errorCount = android::stats_log_api_gen::write_stats_log_java(
                     out, atoms, attributionDecl, javaClass, javaPackage, minApiLevel,
-                    supportWorkSource, javaStaticMethods);
+                    supportWorkSource, javaStaticMethods, includeExtraSrcs);
 #ifdef WITH_VENDOR
         } else {
             if (supportWorkSource) {
@@ -511,7 +512,7 @@ static int run(int argc, char const* const* argv) {
             }
 
             errorCount = android::stats_log_api_gen::write_stats_log_java_vendor(
-                    out, atoms, javaClass, javaPackage, javaStaticMethods);
+                    out, atoms, javaClass, javaPackage, javaStaticMethods, includeExtraSrcs);
 #endif
         }
 

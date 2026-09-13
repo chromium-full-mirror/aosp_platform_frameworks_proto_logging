@@ -42,9 +42,25 @@ enum LiveEntryContentType {
   // An ongoing activity, such as a workout or timer.
   CONTENT_TYPE_ONGOING_ACTIVITY = 2;
 }
-// Quick Setting option selected by the user
-// Next ID: 3
-enum QuickSettingOption {
+
+// This enum depicts the type of content update in Live Entry UI.
+// Next ID: 4
+enum LiveEntryUpdateType {
+  // The content update type is not specified.
+  UPDATE_TYPE_UNSPECIFIED = 0;
+  // The content is new in the UI.
+  UPDATE_TYPE_NEW = 1;
+  // The existing content is updated in the UI.
+  UPDATE_TYPE_UPDATED = 2;
+  // The content is removed from the UI.
+  UPDATE_TYPE_REMOVED = 3;
+}
+
+/**
+ * Live Entry Setting option selected by the user
+ * Next ID: 3
+ */
+enum LiveEntrySettingOption {
   // Option unspecified
   OPTION_UNSPECIFIED = 0;
   // Icon and Text option selected
@@ -53,16 +69,129 @@ enum QuickSettingOption {
   OPTION_ICON_ONLY = 2;
 }
 
-// The source from which Quick Setting was entered
-// Next ID: 4
-enum QuickSettingEntrySource {
+/**
+ * The source from which Live Entry Setting was entered
+ * Next ID: 4
+ */
+enum LiveEntrySettingEntrySource {
   // Entry unspecified
   ENTRY_SOURCE_UNSPECIFIED = 0;
-  // Entered from Live Entry UI
-  ENTRY_SOURCE_LIVE_ENTRY = 1;
+  // Entered from WFCO UI
+  ENTRY_SOURCE_WFCO = 1;
   // Entered from Notification Tray
   ENTRY_SOURCE_N10N_TRAY = 2;
   // Entered from Notification Full View
   ENTRY_SOURCE_N10N_FULL_VIEW = 3;
 }
 
+/**
+ * Surface hosting the notification
+ * Next ID: 6
+*/
+enum NotificationSurface {
+  // Surface unspecified
+  SURFACE_UNSPECIFIED = 0;
+  // Notification tray surface containing chips
+  SURFACE_TRAY_CHIP = 1;
+  // Notification tray surface containing cards
+  SURFACE_TRAY_CARD = 2;
+  // Glanceable full view surface
+  SURFACE_GLANCEABLE_FV = 3;
+  // Heads up notification full view surface
+  SURFACE_HUN_FV = 4;
+  // Live update full view surface
+  SURFACE_LIVE_UPDATE_FV = 5;
+}
+
+/**
+ * State of the notification
+ * Next ID: 3
+ */
+enum NotificationState {
+  // State unspecified
+  NOTIFICATION_STATE_UNSPECIFIED = 0;
+  // Notification is expanded
+  STATE_EXPANDED = 1;
+  // Notification is collapsed
+  STATE_COLLAPSED = 2;
+}
+
+/**
+ * Enum representing the visibility state change.
+ * Next ID: 3
+ */
+enum State {
+  STATE_UNKNOWN = 0;
+  VISIBLE = 1;
+  HIDDEN = 2;
+}
+
+/**
+ * Enum representing the type of icon shown on the screen.
+ * Next ID: 17
+ */
+enum IconType {
+  ICON_TYPE_UNSPECIFIED = 0;
+  TYPE_BATTERY_LOW = 1;
+  TYPE_BATTERY_SAVER = 2;
+  TYPE_CHARGING = 3;
+  TYPE_AIRPLANE_MODE = 4;
+  TYPE_BEDTIME_MODE = 5;
+  TYPE_DO_NOT_DISTURB = 6;
+  TYPE_PHONE_DISCONNECTED = 7;
+  TYPE_BLUETOOTH_OFF = 8;
+  TYPE_LTE_DISCONNECTED = 9;
+  TYPE_MICROPHONE = 10;
+  TYPE_LOCATION = 11;
+  TYPE_THEATER_MODE = 12;
+  TYPE_WET_MODE = 13;
+  TYPE_SCREEN_LOCK = 14;
+  TYPE_THERMAL = 15;
+  TYPE_UNTETHERED_SAFETY = 16;
+}
+
+/**
+ * Enum to represent the reason why a notification was skipped while processing
+ * (alerting or displaying).
+ * Next ID: 19
+ */
+enum SkippedReason {
+  SKIPPED_REASON_UNKNOWN = 0;
+  // The notification was a group summary.
+  SKIPPED_ALERT_REASON_GROUP_SUMMARY = 1;
+  // The notification was considered stale.
+  SKIPPED_ALERT_REASON_STALE_NOTIFICATION = 2;
+  // Notification was filtered by a backend filter.
+  SKIPPED_ALERT_REASON_FILTERED_BY_BACKEND_FILTER = 3;
+  // The notification was filtered due to being hidden.
+  SKIPPED_ALERT_REASON_HIDDEN = 4;
+    // The HUN was queued because an alert was already shown.
+  SKIPPED_ALERT_REASON_HUN_ALERTER_ITEM_QUEUED = 18;
+  // No notification was found in the queue to display.
+  SKIPPED_DISPLAY_REASON_NOTIFICATION_NOT_FOUND = 5;
+  // Glanceable was skipped because a HUN was shown instead.
+  SKIPPED_DISPLAY_REASON_GLANCEABLE_SKIPPED_FOR_HUN = 6;
+  // The notification was muted.
+  SKIPPED_DISPLAY_REASON_NOTIFICATION_MUTED = 7;
+  // Ringer and vibration were turned off.
+  SKIPPED_DISPLAY_REASON_RINGER_AND_VIBRATION_OFF = 8;
+  // HUN was skipped because the device was not interactive (V1 only).
+  SKIPPED_DISPLAY_REASON_HUN_SKIPPED_NOT_INTERACTIVE = 9;
+  // HUN was skipped because a new HUN window could not be added.
+  SKIPPED_DISPLAY_REASON_HUN_SKIPPED_CANNOT_ADD_WINDOW = 10;
+    // The HUN display was skipped because it was shown in tray
+  SKIPPED_DISPLAY_REASON_SHOWN_IN_TRAY = 11;
+  // The HUN display was skipped because keyboard is being shown
+  SKIPPED_DISPLAY_REASON_KEYBOARD_SHOWING = 12;
+  // The HUN display was skipped because top activity is immersive
+  SKIPPED_DISPLAY_REASON_IMMERSIVE_TOP_ACTIVITY = 13;
+  // The display was skipped because setup wizard is not complete
+  SKIPPED_DISPLAY_REASON_SETUP_WIZARD_ONGOING = 14;
+  // The display was skipped because the user is in tutorial mode
+  SKIPPED_DISPLAY_REASON_TUTORIAL_MODE = 15;
+  // The display was skipped because the keyguard is locked
+  SKIPPED_DISPLAY_REASON_KEYGUARD_LOCKED = 16;
+  // The display was skipped because the notification can launch a full screen
+  // intent
+  SKIPPED_DISPLAY_REASON_FULL_SCREEN_INTENT = 17;
+}

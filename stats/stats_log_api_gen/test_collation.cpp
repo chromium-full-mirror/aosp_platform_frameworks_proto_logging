@@ -20,6 +20,8 @@
 
 #include <filesystem>
 
+#include "absl/strings/string_view.h"
+
 #include "Collation.h"
 #include "frameworks/proto_logging/stats/stats_log_api_gen/test.pb.h"
 
@@ -122,6 +124,7 @@ protected:
             mBadRestrictedAtoms4 = BadRestrictedAtoms4::descriptor();
             mBadRestrictedAtoms5 = BadRestrictedAtoms5::descriptor();
             mGoodUintAtoms = GoodUintAtoms::descriptor();
+            mGenericVendorPulledAtoms = GenericVendorPulledAtom::descriptor();
         } else {
             mEvent = mFileDescriptor->FindMessageTypeByName("Event");
             mIntAtom = mFileDescriptor->FindMessageTypeByName("IntAtom");
@@ -150,6 +153,8 @@ protected:
             mBadRestrictedAtoms4 = mFileDescriptor->FindMessageTypeByName("BadRestrictedAtoms4");
             mBadRestrictedAtoms5 = mFileDescriptor->FindMessageTypeByName("BadRestrictedAtoms5");
             mGoodUintAtoms = mFileDescriptor->FindMessageTypeByName("GoodUintAtoms");
+            mGenericVendorPulledAtoms =
+                    mFileDescriptor->FindMessageTypeByName("GenericVendorPulledAtom");
         }
     }
 
@@ -180,6 +185,7 @@ protected:
     const Descriptor* mBadRestrictedAtoms4;
     const Descriptor* mBadRestrictedAtoms5;
     const Descriptor* mGoodUintAtoms;
+    const Descriptor* mGenericVendorPulledAtoms;
 };
 
 INSTANTIATE_TEST_SUITE_P(ProtoProvider, CollationTest, testing::Values(true, false));
@@ -356,14 +362,14 @@ TEST_P(CollationTest, PassOnLogFromModuleAtom) {
     Atoms atoms;
     const int errorCount = collate_atoms(*mModuleAtoms, DEFAULT_MODULE_NAME, atoms);
     EXPECT_EQ(errorCount, 0);
-    EXPECT_EQ(atoms.decls.size(), 4ul);
+    EXPECT_EQ(atoms.decls.size(), 5ul);
 }
 
 TEST_P(CollationTest, RecognizeModuleAtom) {
     Atoms atoms;
     const int errorCount = collate_atoms(*mModuleAtoms, DEFAULT_MODULE_NAME, atoms);
     EXPECT_EQ(errorCount, 0);
-    EXPECT_EQ(atoms.decls.size(), 4ul);
+    EXPECT_EQ(atoms.decls.size(), 5ul);
     EXPECT_EQ(atoms.signatureInfoMap.size(), 2u);
     EXPECT_MAP_CONTAINS_SIGNATURE(atoms.signatureInfoMap, JAVA_TYPE_INT);
     EXPECT_MAP_CONTAINS_SIGNATURE(atoms.signatureInfoMap, JAVA_TYPE_STRING);
@@ -390,7 +396,7 @@ TEST_P(CollationTest, RecognizeModuleAtom) {
     fieldNumberToAtomDeclSetIt = fieldNumberToAtomDeclSet->begin();
     EXPECT_EQ(1, fieldNumberToAtomDeclSetIt->first);
     atomDeclSet = &fieldNumberToAtomDeclSetIt->second;
-    EXPECT_EQ(2ul, atomDeclSet->size());
+    EXPECT_EQ(3ul, atomDeclSet->size());
     atomDeclSetIt = atomDeclSet->begin();
     atomDecl = atomDeclSetIt->get();
     EXPECT_EQ(1, atomDecl->code);
@@ -434,7 +440,7 @@ TEST_P(CollationTest, RecognizeModule1Atom) {
     const string moduleName = "module1";
     const int errorCount = collate_atoms(*mModuleAtoms, moduleName, atoms);
     EXPECT_EQ(errorCount, 0);
-    EXPECT_EQ(atoms.decls.size(), 2ul);
+    EXPECT_EQ(atoms.decls.size(), 3ul);
     EXPECT_EQ(atoms.signatureInfoMap.size(), 1u);
     EXPECT_MAP_CONTAINS_SIGNATURE(atoms.signatureInfoMap, JAVA_TYPE_INT);
 
@@ -460,7 +466,7 @@ TEST_P(CollationTest, RecognizeModule1Atom) {
     fieldNumberToAtomDeclSetIt = fieldNumberToAtomDeclSet->begin();
     EXPECT_EQ(1, fieldNumberToAtomDeclSetIt->first);
     atomDeclSet = &fieldNumberToAtomDeclSetIt->second;
-    EXPECT_EQ(2ul, atomDeclSet->size());
+    EXPECT_EQ(3ul, atomDeclSet->size());
     atomDeclSetIt = atomDeclSet->begin();
     atomDecl = atomDeclSetIt->get();
     EXPECT_EQ(1, atomDecl->code);
@@ -561,6 +567,38 @@ TEST_P(CollationTest, CollateVendorAtoms) {
 
     EXPECT_EQ(199999, (*atomIt)->code);
     EXPECT_EQ("pulled_atom_199999", (*atomIt)->name);
+    EXPECT_EQ("AnotherIntAtom", (*atomIt)->message);
+    EXPECT_NO_ENUM_FIELD((*atomIt));
+    atomIt++;
+
+    EXPECT_EQ(atoms.decls.end(), atomIt);
+}
+
+TEST_P(CollationTest, CollateGenericVendorPulledAtoms) {
+    Atoms atoms;
+    const int errorCount = collate_atoms(*mGenericVendorPulledAtoms, DEFAULT_MODULE_NAME, atoms);
+
+    EXPECT_EQ(0, errorCount);
+    EXPECT_EQ(1ul, atoms.signatureInfoMap.size());
+    EXPECT_EQ(1ul, atoms.pulledAtomsSignatureInfoMap.size());
+
+    // IntAtom
+    EXPECT_MAP_CONTAINS_SIGNATURE(atoms.signatureInfoMap, JAVA_TYPE_INT);
+
+    // AnotherIntAtom
+    EXPECT_MAP_CONTAINS_SIGNATURE(atoms.pulledAtomsSignatureInfoMap, JAVA_TYPE_INT);
+
+    ASSERT_EQ(2ul, atoms.decls.size());
+
+    AtomDeclSet::const_iterator atomIt = atoms.decls.begin();
+    EXPECT_EQ(1, (*atomIt)->code);
+    EXPECT_EQ("pushed_atom_1", (*atomIt)->name);
+    EXPECT_EQ("IntAtom", (*atomIt)->message);
+    EXPECT_NO_ENUM_FIELD((*atomIt));
+    atomIt++;
+
+    EXPECT_EQ(350000, (*atomIt)->code);
+    EXPECT_EQ("pulled_atom_350000", (*atomIt)->name);
     EXPECT_EQ("AnotherIntAtom", (*atomIt)->message);
     EXPECT_NO_ENUM_FIELD((*atomIt));
     atomIt++;

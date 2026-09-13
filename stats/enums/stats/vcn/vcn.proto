@@ -39,3 +39,29 @@ enum TransportMask {
     // Additional transport types examples:
     // TRANSPORT_MASK_WIFI_VPN = 18; // 1 << TRANSPORT_WIFI | 1 << TRANSPORT_VPN
 }
+
+// Represents the validation status of a network.
+enum ValidationStatus {
+    VALIDATION_STATUS_UNSPECIFIED = 0;
+    // There hasn't been any completed validation attempt yet.
+    VALIDATION_STATUS_PENDING = 1;
+    VALIDATION_STATUS_VALID = 2;
+    VALIDATION_STATUS_NOT_VALID = 3;
+}
+
+// Represents the result of the IPsec packet loss detection.
+// For each type's details, see packages/modules/Connectivity/Vcn/service-b/src/com/android/server/vcn/routeselection/IpSecPacketLossDetector.java
+enum IpSecPacketLossResultType {
+    IPSEC_PACKET_LOSS_RESULT_TYPE_UNSPECIFIED = 0;
+    IPSEC_PACKET_LOSS_RESULT_TYPE_VALID = 1;
+    IPSEC_PACKET_LOSS_RESULT_TYPE_SEQ_DIFF_TOO_SMALL = 2;
+    IPSEC_PACKET_LOSS_RESULT_TYPE_UNUSUAL_SEQ_NUM_LEAP = 3;
+    IPSEC_PACKET_LOSS_RESULT_TYPE_UNEXPECTED_ERROR = 4;
+    IPSEC_PACKET_LOSS_RESULT_TYPE_PACKETS_TOO_OLD = 5;
+}
+
+// Represents the reason VCN recovery is triggered.
+enum VcnRecoveryReason {
+    VCN_RECOVERY_REASON_UNSPECIFIED = 0;
+    VCN_RECOVERY_REASON_DATA_STALL = 1;
+}

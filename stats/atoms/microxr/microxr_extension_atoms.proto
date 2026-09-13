@@ -20,6 +20,7 @@ package android.os.statsd.microxr;
 
 import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
+import "frameworks/proto_logging/stats/enums/microxr/enums.proto";
 
 option java_package = "com.android.os.statsd.microxr";
 option java_multiple_files = true;
@@ -27,25 +28,33 @@ option java_multiple_files = true;
 extend Atom {
   // Pushed atoms (platform).
   optional MicroXrDeviceBootCompleteReported
-      micro_xr_device_boot_complete_reported = 901 [(module) = "microxr"];
+      micro_xr_device_boot_complete_reported = 901 [(module_name) = "microxr"];
   optional MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed = 1182
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
   optional MicroXrPhotoCaptured micro_xr_photo_captured = 1196
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
   optional MicroXrVideoCaptured micro_xr_video_captured = 1197
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
+  optional MicroXrOtaReported micro_xr_ota_reported = 1299 [(module_name) = "microxr"];
 
   // Pushed atoms (generic vendor extensions).
   optional MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected = 300001
-      [(module) = "microxr-vendor"];
-  optional MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed = 300002
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
+  optional MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed =
+      300002 [(module_name) = "microxr-vendor"];
   optional MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred = 300000
-      [(module) = "microxr-vendor"];
-  optional MicroXrMcuPowerDeepSleepInfo micro_xr_mcu_power_deep_sleep_info = 300003
-      [(module) = "microxr-vendor"];
-  optional MicroXrMcuBootTime micro_xr_mcu_boot_time = 300004
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
+  optional MicroXrMcuPowerDeepSleepInfo micro_xr_mcu_power_deep_sleep_info =
+      300003 [(module_name) = "microxr-vendor"];
+  optional MicroXrMcuBootTimeReported micro_xr_mcu_boot_time_reported = 300004
+      [(module_name) = "microxr-vendor"];
+  optional MicroXrMcuMemorySnapshotReported
+      micro_xr_mcu_memory_snapshot_reported = 300005
+      [(module_name) = "microxr-vendor"];
+  optional MicroXrApWakeupReported micro_xr_ap_wakeup_reported = 300006
+      [(module_name) = "microxr-vendor"];
+  optional MicroXrMcuPowerRequestedSleepInfoReported micro_xr_mcu_power_requested_sleep_info_reported =
+      300008 [(module_name) = "microxr-vendor"];
 }
 
 /**
@@ -77,7 +86,8 @@ enum DonDoffState {
  *   Average on the order of tens per day at most
  */
 message MicroXrDonDoffStateChanged {
-  optional DonDoffState don_doff_new_state = 1 [(state_field_option).exclusive_state = true];
+  optional DonDoffState don_doff_new_state = 1
+      [(state_field_option).exclusive_state = true];
 }
 
 /**
@@ -127,18 +137,52 @@ enum McuReportCrashReasons {
  *   Average on the order of tens per day at most
  */
 message MicroXrPhotoCaptured {
+
   optional PhotoOrVideoTrigger trigger = 1;
   optional PhotoOrVideoStatus status = 2;
 
   // Time from when photo capture starts until the photo was captured, in
   // milliseconds. Includes ae_latency_ms. If there was a burst of captures
   // (such as for HDR), includes the time to capture all frames in the burst.
-  optional int32 latency_ms = 3;
+  optional int32 latency_ms = 3 [(unit) = UNIT_MILLISECONDS];
 
   // Time from when photo capture starts until Auto Exposure completes, in
   // milliseconds.
-  optional int32 ae_latency_ms = 4;
+  optional int32 ae_latency_ms = 4 [(unit) = UNIT_MILLISECONDS];
+
+  // The mode of capture used (HDR vs. non-HDR).
+  optional CaptureMode capture_mode = 5;
+
+  // Latency from Darklight initiation to camera session acquisition.
+  optional int32 capture_session_acquisition_latency_ms = 6 [(unit) = UNIT_MILLISECONDS];
+
+  // Size of the resulting binary file in bytes.
+  optional int64 darklight_capture_binary_file_size = 7 [(unit) = UNIT_BYTES];
+
+  // Latency from button down to capturePhoto start.
+  // Note: Only applicable if trigger == PHOTO_OR_VIDEO_TRIGGER_BUTTON.
+  optional int32 button_to_capture_start_latency_ms = 8 [(unit) = UNIT_MILLISECONDS];
+
+  // Latency from capturePhoto start to base frame metadata.
+  optional int32 capture_start_to_base_frame_latency_ms = 9 [(unit) = UNIT_MILLISECONDS];
+
+  // Time from 3A convergence to first burst frame metadata.
+  optional int32 first_burst_frame_latency_ms = 10 [(unit) = UNIT_MILLISECONDS];
+
+  // Exposure time for the base frame.
+  optional int32 base_frame_exposure_ms = 11 [(unit) = UNIT_MILLISECONDS];
+
+  // Time taken for frame encoding.
+  optional int32 encoder_latency_ms = 12 [(unit) = UNIT_MILLISECONDS];
+
+  // Time taken for disk persistence.
+  optional int32 persistence_latency_ms = 13 [(unit) = UNIT_MILLISECONDS];
+
+  // Total User Perceived Latency
+  // Time from capture issued until the first frame is acquired
+  optional int32 shot_latency_ms = 14 [(unit) = UNIT_MILLISECONDS];
 }
+
 
 /**
  * Logged each time a video is captured.
@@ -268,29 +312,34 @@ message MicroXrAudioPlaybackCompleted {
 
   // Histogram of underflow durations. Underflows cannot be shorter than the
   // packet duration, which is expected to be about 20ms. Standard advice is to
-  // use fewer than 20 bins. Empirically, we expect most underflows are less than
-  // 1 second.
-  repeated int32 underflows_duration_histogram_ms = 7 [(histogram_bin_option).explicit_bins = {
-    bin: 25
-    bin: 50
-    bin: 100
-    bin: 250
-    bin: 500
-    bin: 1000
-  }];
+  // use fewer than 20 bins. Empirically, we expect most underflows are less
+  // than 1 second.
+  repeated int32 underflows_duration_histogram_ms = 7
+      [(histogram_bin_option).explicit_bins = {
+        bin: 25
+        bin: 50
+        bin: 100
+        bin: 250
+        bin: 500
+        bin: 1000
+      }];
 
   // Total (cumulative) lateness of all underflows.
   optional int64 underflows_total_lateness_ms = 8;
 
   // Histogram of underflow lateness.
-  repeated int32 underflows_lateness_histogram_ms = 9 [(histogram_bin_option).explicit_bins = {
-    bin: 25
-    bin: 50
-    bin: 100
-    bin: 250
-    bin: 500
-    bin: 1000
-  }];
+  repeated int32 underflows_lateness_histogram_ms = 9
+      [(histogram_bin_option).explicit_bins = {
+        bin: 25
+        bin: 50
+        bin: 100
+        bin: 250
+        bin: 500
+        bin: 1000
+      }];
+
+  // Maximum size of the jitter buffer during playback.
+  optional int32 max_jitter_buffer_ms = 10;
 }
 
 /**
@@ -305,21 +354,20 @@ message MicroXrMcuPowerDeepSleepInfo {
   optional string reverse_domain_name = 1;
 
   // Histogram of MCU Sleep Durations.
-  repeated int32 duration_ms_histogram_counts = 2 [
-    (histogram_bin_option).explicit_bins = {
-      bin: 1
-      bin: 64
-      bin: 128
-      bin: 256
-      bin: 512
-      bin: 1024
-      bin: 2048
-      bin: 4096
-      bin: 8192
-      bin: 16384
-      bin: 32768
-    }
-  ];
+  repeated int32 duration_ms_histogram_counts = 2
+      [(histogram_bin_option).explicit_bins = {
+        bin: 1
+        bin: 64
+        bin: 128
+        bin: 256
+        bin: 512
+        bin: 1024
+        bin: 2048
+        bin: 4096
+        bin: 8192
+        bin: 16384
+        bin: 32768
+      }];
 
   // Wakeup triggered by Bluetooth activity.
   optional int32 wakeup_reason_bluetooth = 3;
@@ -328,8 +376,9 @@ message MicroXrMcuPowerDeepSleepInfo {
   optional int32 wakeup_reason_crash_request = 4;
 
   // Deep sleep entry was preempted, system did not fully sleep.
-  // Example: If any interrupt is already pending, the WFI(Wait for intterupt) instruction
-  // executed by POWER_EnterDeepSleep() will return immediately and we won't actually enter deep sleep.
+  // Example: If any interrupt is already pending, the WFI(Wait for intterupt)
+  // instruction executed by POWER_EnterDeepSleep() will return immediately and
+  // we won't actually enter deep sleep.
   optional int32 wakeup_reason_preempted = 5;
 
   // Wakeup due to a DMA transfer completion or event.
@@ -355,7 +404,8 @@ message MicroXrMcuPowerDeepSleepInfo {
   // The number of deep sleep entries within the reporting period.
   optional int32 num_sleeps = 12;
 
-  // The total accumulated deep sleep duration in ms within the reporting period.
+  // The total accumulated deep sleep duration in ms within the reporting
+  // period.
   optional int64 total_sleep_duration_ms = 13;
 }
 
@@ -365,11 +415,146 @@ message MicroXrMcuPowerDeepSleepInfo {
  * Estimated Logging Rate:
  *   Average on the order of tens per day at most
  */
-message MicroXrMcuBootTime {
+message MicroXrMcuBootTimeReported {
   // Atoms logged from Vendor require a reverse domain name field.
   // The expected value is "";
   optional string reverse_domain_name = 1;
 
   // Time taken for the MCU to boot, in milliseconds.
   optional int32 mcu_boot_time_ms = 2;
+}
+
+/**
+ * Logged MCU memory snapshot.
+ *
+ * Estimated Logging Rate:
+ *   Average on the order of tens or hundreds per day at most
+ */
+message MicroXrMcuMemorySnapshotReported {
+  // Atoms logged from Vendor require a reverse domain name field.
+  // The expected value is "";
+  optional string reverse_domain_name = 1;
+
+  // The total heap size currently available, in kilobytes.
+  optional int32 heap_available_kb = 2;
+}
+
+/**
+ * Reasons for the MCU to wake up the AP.
+ */
+enum ApWakeupReason {
+  AP_WAKEUP_REASON_UNSPECIFIED = 0;
+  // Generic RPC traffic (endpoints, resource-lock).
+  AP_WAKEUP_REASON_RPC = 1;
+  // Ambient Perception service events.
+  AP_WAKEUP_REASON_AMBIENT = 2;
+  // Audio service events.
+  AP_WAKEUP_REASON_AUDIO = 3;
+  // Bluetooth service events (including virtual uart).
+  AP_WAKEUP_REASON_BLUETOOTH = 4;
+  // Display service events.
+  AP_WAKEUP_REASON_DISPLAY = 5;
+  // Input service events (buttons, touch).
+  AP_WAKEUP_REASON_INPUT = 6;
+  // Lights service events.
+  AP_WAKEUP_REASON_LIGHTS = 7;
+  // Log transfer (log service).
+  AP_WAKEUP_REASON_LOGGING = 8;
+  // Peripherals service events.
+  AP_WAKEUP_REASON_PERIPHERALS = 9;
+  // Projection tunnel events.
+  AP_WAKEUP_REASON_PROJECTION = 10;
+  // Sensors service events.
+  AP_WAKEUP_REASON_SENSORS = 11;
+  // Socket offload / Network events.
+  AP_WAKEUP_REASON_NETWORK = 12;
+  // Sound trigger (hotword) validation.
+  AP_WAKEUP_REASON_SOUND_TRIGGER = 13;
+  // Stats transfer.
+  AP_WAKEUP_REASON_STATS = 14;
+  // Thermal service events.
+  AP_WAKEUP_REASON_THERMAL = 15;
+  // System management (Lifecycle, Time, Boot params, Build info).
+  AP_WAKEUP_REASON_SYSTEM = 16;
+  // MCU Crash reporting.
+  AP_WAKEUP_REASON_CRASH = 17;
+  // Other reasons not specified above.
+  AP_WAKEUP_REASON_OTHER = 18;
+}
+
+/**
+ * Logged when the MCU wakes up the AP.
+ *
+ * Estimated Logging Rate:
+ *   Highly variable. Can be multiple times per hour during active use
+ *   or less than once per hour during idle.
+ */
+message MicroXrApWakeupReported {
+  // Atoms logged from Vendor require a reverse domain name field.
+  // The expected value is "";
+  optional string reverse_domain_name = 1;
+
+  // The reason why the MCU woke up the AP.
+  optional ApWakeupReason reason = 2;
+}
+
+/**
+ * Logged when OTA event is triggered.
+ */
+message MicroXrOtaReported {
+  // The version current OTA event is installed.
+  optional string version = 1;
+
+  // The size to update for current OTA event.
+  optional int64 update_size_bytes = 2;
+
+  // The companion device associated with the frame.
+  optional android.os.statsd.microxr.CompanionDevice companion_device = 3;
+
+  // The update status of current OTA event.
+  optional android.os.statsd.microxr.UpdateStatus update_status = 4;
+
+  // The update reason of current OTA event.
+  optional android.os.statsd.microxr.UpdateReason update_reason = 5;
+}
+
+/**
+ * Logged with certain frequency.
+ *
+ * Estimated Logging Rate:
+ *   Average on the order of tens or hundreds per day at most
+ * Refer to power/public/power/deep_sleep.h for more details.
+ */
+message MicroXrMcuPowerRequestedSleepInfoReported {
+  // Atoms logged from Vendor require a reverse domain name field.
+  // The expected value is "";
+  optional string reverse_domain_name = 1;
+
+  // The histogram for the expected sleep time requested by the IDLE task in OS ticks.
+  // Note: Explicit bins are used and shifted by +1 (e.g., 3, 5, 9 instead of 2, 4, 8)
+  // to perfectly align with the inclusive upper-bound (<= x) behavior of pw_metric
+  // on the device side. Using exponential_bins would cause an off-by-one mismatch
+  // where a boundary value (like 4) falls into different buckets in C++ vs StatsD.
+  repeated int32 ticks_histogram_counts = 2
+      [(histogram_bin_option).explicit_bins = {
+        bin: 2
+        bin: 3
+        bin: 5
+        bin: 9
+        bin: 17
+        bin: 33
+        bin: 65
+        bin: 129
+        bin: 257
+        bin: 513
+        bin: 1025
+        bin: 2049
+        bin: 4097
+        bin: 8193
+        bin: 16385
+        bin: 32769
+      }];
+
+  // The max requested sleep time by the IDLE task in OS ticks.
+  optional int64 max_requested_ticks = 3;
 }

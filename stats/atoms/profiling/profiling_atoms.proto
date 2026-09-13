@@ -26,13 +26,22 @@ option java_package = "android.os.profiling";
 option java_multiple_files = true;
 
 extend Atom {
-    optional ProfilingRequest profiling_request = 1120 [(module) = "profiling"];
-    optional ProfilingStopped profiling_stopped = 1121 [(module) = "profiling"];
-    optional ProfilingResultCallbackSent profiling_result_callback_sent = 1122 [(module) = "profiling"];
-    optional ProfilingTriggerRegister profiling_trigger_register = 1123 [(module) = "profiling"];
-    optional ProfilingTriggerSent profiling_trigger_sent = 1124 [(module) = "profiling"];
-    optional ProfilingBackgroundTraceState profiling_background_trace_state = 1125 [(module) = "profiling"];
-    optional ProfilingGlobalListenerRegister profiling_global_listener_register = 1126 [(module) = "profiling"];
+  optional ProfilingRequest profiling_request = 1120
+      [(module_name) = "profiling"];
+  optional ProfilingStopped profiling_stopped = 1121
+      [(module_name) = "profiling"];
+  optional ProfilingResultCallbackSent profiling_result_callback_sent = 1122
+      [(module_name) = "profiling"];
+  optional ProfilingTriggerRegister profiling_trigger_register = 1123
+      [(module_name) = "profiling"];
+  optional ProfilingTriggerSent profiling_trigger_sent = 1124
+      [(module_name) = "profiling"];
+  optional ProfilingBackgroundTraceState profiling_background_trace_state = 1125
+      [(module_name) = "profiling"];
+  optional ProfilingGlobalListenerRegister profiling_global_listener_register =
+      1126 [(module_name) = "profiling"];
+  optional ProfilingTriggerCallbackStatus profiling_trigger_callback_status =
+      1317 [(module_name) = "profiling"];
 }
 
 /*
@@ -80,6 +89,8 @@ message ProfilingResultCallbackSent {
     optional ProfilingType profiling_type = 2;
     optional TriggerType trigger_type = 3;
     optional ResultErrorCode error_code = 4;
+    // Time from initial profiling request until this callback was sent.
+    optional int64 request_latency_ms = 5 [(unit) = UNIT_MILLISECONDS];
 }
 
 /*
@@ -109,6 +120,7 @@ message ProfilingTriggerSent {
     optional int32 uid = 1 [(is_uid) = true];
     optional TriggerType trigger_type = 2;
     optional TriggerStatus trigger_status = 3;
+    optional ProfilingTag tag = 4;
 }
 
 /*
@@ -135,4 +147,18 @@ message ProfilingBackgroundTraceState {
  */
 message ProfilingGlobalListenerRegister {
     optional int32 uid = 1 [(is_uid) = true];
+}
+
+/*
+ * Logs when ProfilingTriggerCallback is received or made to the onComplete from processTrigger.
+ *
+ * Logs from: packages/modules/Profiling/service/java/com/android/os/profiling/ProfilingService.java
+ *
+ * Estimated Logging Rate:
+ * Peak: 1/minute | Avg: <20/day
+ */
+message ProfilingTriggerCallbackStatus {
+    optional int32 uid = 1 [(is_uid) = true];
+    optional TriggerType trigger_type = 2;
+    optional CallbackStatus status = 3;
 }

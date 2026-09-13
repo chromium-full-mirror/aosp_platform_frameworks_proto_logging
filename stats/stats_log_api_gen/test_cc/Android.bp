@@ -22,22 +22,17 @@ package {
 cc_test {
     name: "stats_code_gen_cc_test",
     srcs: [
+        ":stats_log_api_gen_vendor_test_protos",
         "AtomCodeGen_bootstrap_test.cpp",
         "AtomCodeGen_bootstrap_typesafe.cpp",
         "AtomCodeGen_platform_test.cpp",
         "AtomCodeGen_platform_typesafe.cpp",
+        "AtomCodeGen_vendor_generic.cpp",
+        "AtomCodeGen_vendor.cpp",
+        "AtomCodeGen_vendor_typesafe.cpp",
     ],
     generated_headers: [
-        "bootstrap_atom_cc_gen_hdrs",
         "bootstrap_atom_cc_gen_typesafe_hdrs",
-        "cts_atom_cc_gen_hdrs",
-        "test_atom_cc_gen_hdrs",
-        "test_atom_cc_gen_typesafe_hdrs",
-    ],
-    generated_sources: [
-        "bootstrap_atom_cc_gen_srcs",
-        "cts_atom_cc_gen_srcs",
-        "test_atom_cc_gen_srcs",
     ],
     test_suites: [
         "device-tests",
@@ -50,15 +45,27 @@ cc_test {
         "-Wno-deprecated-declarations",
     ],
     shared_libs: [
+        "android.frameworks.stats-V2-ndk",
         "android.os.statsbootstrap_aidl-cpp",
+        "libprotobuf-cpp-full",
         "libstatsbootstrap",
     ],
     static_libs: [
         "libgmock",
-        "libstatspull-fake",
-        "libstatssocket-fake",
-        "stats-log-api-gen-cc-lib",
+        "libstatslog_bootstrap_test",
+        "libstatslog_cts",
+        "libstatslog_test_generic_vendor",
+        "libstatslog_test_vendor",
+        "libstatslog_test_vendor_typesafe",
+        "libstatslog_test",
+        "libstatslog_typesafe_test",
     ],
+    proto: {
+        type: "full",
+        include_dirs: [
+            "external/protobuf/src",
+        ],
+    },
 }
 
 cc_test_host {
@@ -82,72 +89,99 @@ cc_test_host {
 }
 
 genrule {
-    name: "test_atom_cc_gen_hdrs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_test.h"],
-    cmd: "$(location stats-log-api-gen) --header $(genDir)/statslog_test.h --module statsdtest" +
-        "  --namespace android,stats",
-}
-
-genrule {
-    name: "test_atom_cc_gen_srcs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_test.cpp"],
-    cmd: "$(location stats-log-api-gen) --cpp $(genDir)/statslog_test.cpp --module statsdtest" +
-        "  --namespace android,stats --importHeader statslog_test.h",
-}
-
-genrule {
     name: "bootstrap_atom_cc_gen_typesafe_hdrs",
     tools: ["stats-log-api-gen"],
     out: ["statslog_bootstrap_typesafe.h"],
-    cmd: "$(location stats-log-api-gen) --header $(genDir)/statslog_bootstrap_typesafe.h" +
+    cmd: "$(location stats-log-api-gen) --header $(out)" +
         "  --module apex" +
-        "  --namespace android,stats,bs,typesafe" +
+        "  --namespace android::stats::bs::typesafe" +
         "  --type-safe" +
         "  --interface bootstrap",
 }
 
-genrule {
-    name: "test_atom_cc_gen_typesafe_hdrs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_test_typesafe.h"],
-    cmd: "$(location stats-log-api-gen) --header $(genDir)/statslog_test_typesafe.h" +
-        "  --module statsdtest" +
-        "  --namespace android,stats,typesafe" +
-        "  --type-safe",
+cc_atomslog_library_static {
+    name: "libstatslog_typesafe_test",
+    atoms_module: "statsdtest",
+    namespace: "android::stats::typesafe",
+    basename: "statslog_test_typesafe",
+    include_default_libs: "none",
+    whole_static_libs: [
+        "libstatspull-fake",
+        "libstatssocket-fake",
+    ],
+    gen_type: "typesafe",
 }
 
-genrule {
-    name: "cts_atom_cc_gen_hdrs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_cts.h"],
-    cmd: "$(location stats-log-api-gen) --header $(genDir)/statslog_cts.h --module cts" +
-        "  --namespace android,stats,cts",
+cc_atomslog_library_static {
+    name: "libstatslog_bootstrap_test",
+    atoms_module: "apex",
+    namespace: "android::stats::bs",
+    basename: "statslog_bootstrap_test",
+    include_default_libs: "none",
+    whole_static_libs: [
+        "libstatspull-fake",
+        "libstatssocket-fake",
+    ],
+    interface: "bootstrap",
+    shared_libs: [
+        "android.os.statsbootstrap_aidl-cpp",
+        "libstatsbootstrap",
+    ],
 }
 
-genrule {
-    name: "cts_atom_cc_gen_srcs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_cts.cpp"],
-    cmd: "$(location stats-log-api-gen) --cpp $(genDir)/statslog_cts.cpp --module cts" +
-        "  --namespace android,stats,cts --importHeader statslog_cts.h",
+cc_atomslog_library_static {
+    name: "libstatslog_test",
+    atoms_module: "statsdtest",
+    namespace: "android::stats",
+    basename: "statslog_test",
+    include_default_libs: "none",
+    whole_static_libs: [
+        "libstatspull-fake",
+        "libstatssocket-fake",
+    ],
 }
 
-genrule {
-    name: "bootstrap_atom_cc_gen_hdrs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_bootstrap_test.h"],
-    cmd: "$(location stats-log-api-gen) --header $(genDir)/statslog_bootstrap_test.h --module apex" +
-        "  --namespace android,stats,bs" +
-        "  --interface bootstrap",
+cc_atomslog_library_static {
+    name: "libstatslog_cts",
+    atoms_module: "cts",
+    namespace: "android,stats,cts",
+    basename: "statslog_cts",
+    include_default_libs: "none",
+    whole_static_libs: [
+        "libstatspull-fake",
+        "libstatssocket-fake",
+    ],
 }
 
-genrule {
-    name: "bootstrap_atom_cc_gen_srcs",
-    tools: ["stats-log-api-gen"],
-    out: ["statslog_bootstrap_test.cpp"],
-    cmd: "$(location stats-log-api-gen) --cpp $(genDir)/statslog_bootstrap_test.cpp --module apex" +
-        "  --namespace android,stats,bs --importHeader statslog_bootstrap_test.h" +
-        "  --interface bootstrap",
+cc_atomslog_library_static {
+    name: "libstatslog_test_vendor",
+    atoms_module: "test",
+    basename: "test_vendor_atoms",
+    namespace: "android::VendorAtoms",
+    interface: "vendor",
+    proto_srcs: [
+        ":stats_log_api_gen_vendor_test_protos",
+    ],
+    include_default_libs: "none",
+}
+
+cc_atomslog_library_static {
+    name: "libstatslog_test_vendor_typesafe",
+    atoms_module: "test_typesafe",
+    basename: "test_vendor_atoms_typesafe",
+    namespace: "android::VendorAtoms::typesafe",
+    interface: "vendor",
+    proto_srcs: [
+        ":stats_log_api_gen_vendor_test_protos",
+    ],
+    include_default_libs: "none",
+    gen_type: "typesafe",
+}
+
+cc_atomslog_library_static {
+    name: "libstatslog_test_generic_vendor",
+    atoms_module: "generic-vendor-test",
+    basename: "test_generic_vendor_atoms",
+    namespace: "android::GenericVendorAtoms",
+    interface: "vendor",
 }
